@@ -9,7 +9,8 @@ iPhone; Android is the main target for now.
 |----------------|------------------------------------------|-----|
 | App framework  | Expo (React Native) + TypeScript         | One codebase for Android and iOS; runs in Expo Go on a phone without a build |
 | Navigation     | Expo Router (`src/app/`)                 | File-based routes, Expo's default |
-| Storage        | `expo-sqlite`, hand-written migrations   | Local-first, history queries for graphs and the log |
+| Storage        | JSON/JSONL files via `expo-file-system`  | Local-first, trivially parseable and exportable, easy to mirror to the cloud |
+| Cloud sync     | OneDrive (Microsoft Graph, app folder) first; Google Drive later | OneDrive is the main backup; same file layout everywhere |
 | Domain logic   | Pure TS in `src/domain/`, no RN imports  | Unit-tested with Jest, independent of the UI |
 | Rest timer     | `expo-keep-awake`, `Vibration`, `expo-audio`, `expo-notifications` | Screen stays on, phone buzzes and dings; notification if the app is in the background |
 | Graphs         | `react-native-svg` with a small line chart of our own | Few dependencies, enough for one line per exercise |
@@ -39,6 +40,18 @@ exactly. The UI shows kg.
 - **Volume**: Σ weight × reps over completed sets; shown per session, with a
   running total as the overall progress figure.
 
+## Storage format
+
+Two files in the app's document folder, mirrored as-is to the cloud:
+
+- `state.json`: `{ "format": 1, "settings": {…}, "exercises": […], "workouts": […] }`
+- `sessions.jsonl`: one finished session per line, appended and never rewritten.
+  Two copies merge by taking the union of session `id`s, so there is no
+  conflict handling to speak of.
+
+Weights are in grams in both files. A JSONL line is a `Session` from
+`src/domain/types.ts`.
+
 ## Set interaction
 
 Tap a pending set → `done` (success is the default) and the rest timer starts.
@@ -52,8 +65,9 @@ Every milestone ends in something that runs on the phone.
 - [x] **M0 Setup**: repo, Commitizen, Keep a Changelog, Expo scaffold, plan.
 - [x] **M1 Domain core**: types, plate calculator, progression, volume and
       deload rules, all unit-tested.
-- [ ] **M2 Storage + exercises**: SQLite schema and migrations; list, create
-      and edit exercises (name, weight, increment, note).
+- [ ] **M2 Storage + exercises**: JSON/JSONL file store with a format
+      version; list, create and edit exercises (name, weight, increment, note);
+      kg/lb setting.
 - [ ] **M3 Workouts**: create a workout from exercises with sets × reps; reorder;
       set the rotation.
 - [ ] **M4 Live session**: start the next workout, check off sets
@@ -66,8 +80,11 @@ Every milestone ends in something that runs on the phone.
 - [ ] **M8 Plate visualisation**: draws the bar with the fewest plates that
       make the total, Eleiko colours, configurable plate inventory.
 - [ ] **M9 Deload prompt**: wire the deload rule into starting a session.
-- [ ] **M10 Polish**: settings (plate inventory, deload rule, default rest),
-      backup/export to JSON, APK via EAS, try it on iOS via Expo Go.
+- [ ] **M10 Export**: share/export the two files from the app; import them back.
+- [ ] **M11 OneDrive sync**: Microsoft sign-in (app folder scope), upload on
+      change, merge on start. Needs a development build instead of Expo Go.
+- [ ] **M12 Polish**: settings (plate inventory, deload rule, default rest),
+      APK via EAS, try it on iOS; Google Drive as a second sync target.
 
 ## Conventions
 
@@ -84,10 +101,8 @@ Every milestone ends in something that runs on the phone.
 - **Units**: kg or lb as one app-wide setting. Storage stays in grams; lb
   mode shows lb and uses an lb plate set (45/35/25/10/5/2.5).
 
-## Open questions
-
-- Cloud storage for the log and app state (see discussion: JSONL files,
-  OneDrive first?).
+- **Storage**: local JSON + JSONL files as the source of truth, mirrored to
+  OneDrive; export button as a fallback.
 
 ## Working on it
 
