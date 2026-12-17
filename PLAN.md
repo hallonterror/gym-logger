@@ -107,6 +107,18 @@ Every milestone ends in something that runs on the phone.
   manual zip export sent to OneDrive through the share sheet; automatic sync
   is postponed.
 
+## Next steps
+
+- **M3 Workouts** is next: `Workout` exists in `src/domain/types.ts` and the
+  rotation logic in `src/domain/schedule.ts`; add reducer actions
+  (`saveWorkout`, `deleteWorkout`, reorder), a workout list/editor under
+  `src/app/`, and on the home screen show the suggested next workout with a way
+  to start any other one instead.
+- Run the app on a phone (`npx expo start`, Expo Go) and fix anything the first
+  real run turns up: M2's screens have only been type-checked and bundled.
+- Tooling notes: `expo install` needs `EXPO_OFFLINE=1` where api.expo.dev is
+  blocked; `npm run bundle` checks the Android bundle builds.
+
 ## Working on it
 
 ```sh
