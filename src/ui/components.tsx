@@ -1,0 +1,107 @@
+import { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+
+import { colors, space } from './theme';
+
+export function Field({ label, hint, ...input }: TextInputProps & { label: string; hint?: string }) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <TextInput style={styles.input} placeholderTextColor={colors.muted} {...input} />
+      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+    </View>
+  );
+}
+
+export function Button({
+  title,
+  onPress,
+  kind = 'primary',
+  disabled,
+}: {
+  title: string;
+  onPress: () => void;
+  kind?: 'primary' | 'danger' | 'plain';
+  disabled?: boolean;
+}) {
+  const bg = kind === 'primary' ? colors.accent : kind === 'danger' ? colors.danger : 'transparent';
+  const fg = kind === 'plain' ? colors.accent : '#fff';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={disabled}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
+      ]}
+    >
+      <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>
+    </Pressable>
+  );
+}
+
+export function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={styles.segmented}>
+        {options.map((o) => {
+          const selected = o.value === value;
+          return (
+            <Pressable
+              key={o.value}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => onChange(o.value)}
+              style={[styles.segment, selected && { backgroundColor: colors.accent }]}
+            >
+              <Text style={{ color: selected ? '#fff' : colors.text }}>{o.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+export function Row({ children }: { children: ReactNode }) {
+  return <View style={{ flexDirection: 'row', gap: space.m }}>{children}</View>;
+}
+
+const styles = StyleSheet.create({
+  field: { flex: 1, marginBottom: space.l },
+  label: { color: colors.muted, fontSize: 13, marginBottom: space.xs },
+  hint: { color: colors.muted, fontSize: 12, marginTop: space.xs },
+  input: {
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 8,
+    paddingHorizontal: space.m,
+    paddingVertical: space.s + 2,
+    fontSize: 17,
+    color: colors.text,
+  },
+  button: { borderRadius: 8, paddingVertical: space.m, alignItems: 'center', marginTop: space.s },
+  buttonText: { fontSize: 17, fontWeight: '600' },
+  segmented: {
+    flexDirection: 'row',
+    borderRadius: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    overflow: 'hidden',
+    backgroundColor: colors.card,
+  },
+  segment: { flex: 1, paddingVertical: space.s + 2, alignItems: 'center' },
+});
