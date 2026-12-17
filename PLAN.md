@@ -76,12 +76,18 @@ Every milestone ends in something that runs on the phone.
   (feat → Added, fix → Fixed, refactor/perf → Changed).
 - Before every commit: `npm run typecheck` and `npm test`.
 
+## Decisions
+
+- **Next workout**: the rotation suggests the next one; any workout can be
+  started instead.
+- **Dumbbells**: symmetric, one weight for both hands.
+- **Units**: kg or lb as one app-wide setting. Storage stays in grams; lb
+  mode shows lb and uses an lb plate set (45/35/25/10/5/2.5).
+
 ## Open questions
 
-- Is the default rotation (A/B alternating, next = after the last one) right,
-  or should "next" be chosen by hand?
-- Should dumbbells show per-hand plates, or is a free-text weight enough?
-- Is lb support needed? (Assumed kg only.)
+- Cloud storage for the log and app state (see discussion: JSONL files,
+  OneDrive first?).
 
 ## Working on it
 
