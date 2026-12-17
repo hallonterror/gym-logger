@@ -1,0 +1,24 @@
+{# Keep a Changelog (https://keepachangelog.com/en/1.1.0/) flavoured template for commitizen #}
+{% for entry in tree %}
+
+{% if entry.version == "Unreleased" %}
+## [Unreleased]
+{% else %}
+## [{{ entry.version }}] - {{ entry.date }}
+{% endif %}
+
+{% for change_key, changes in entry.changes.items() %}
+
+{% if change_key %}
+### {{ change_key }}
+{% endif %}
+
+{% for change in changes %}
+{% if change.scope %}
+- **{{ change.scope }}**: {{ change.message }}
+{% elif change.message %}
+- {{ change.message }}
+{% endif %}
+{% endfor %}
+{% endfor %}
+{% endfor %}

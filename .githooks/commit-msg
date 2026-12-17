@@ -1,0 +1,6 @@
+#!/bin/sh
+# Enforce Conventional Commits via commitizen, if it is installed.
+if command -v cz >/dev/null 2>&1; then
+  exec cz check --allow-abort --commit-msg-file "$1"
+fi
+echo "commit-msg: commitizen (cz) not found; skipping message check" >&2
