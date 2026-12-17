@@ -1,5 +1,6 @@
 import { session } from './fixtures';
 import { lastDone, nextWorkout, suggestDeload } from './schedule';
+import { EPOCH } from './sync';
 import { Workout } from './types';
 import { kg } from './weight';
 
@@ -25,8 +26,8 @@ describe('suggestDeload', () => {
 
 describe('rotation', () => {
   const workouts: Workout[] = [
-    { id: 'B', name: 'B', position: 1, exercises: [] },
-    { id: 'A', name: 'A', position: 0, exercises: [] },
+    { id: 'B', name: 'B', position: 1, exercises: [], updatedAt: EPOCH },
+    { id: 'A', name: 'A', position: 0, exercises: [], updatedAt: EPOCH },
   ];
 
   it('starts with the first workout', () => {

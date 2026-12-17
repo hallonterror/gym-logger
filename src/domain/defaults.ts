@@ -16,5 +16,6 @@ export function newExercise(unit: Unit, name = ''): Exercise {
     defaultSets: 5,
     defaultReps: 5,
     restSeconds: 180,
+    updatedAt: new Date().toISOString(),
   };
 }

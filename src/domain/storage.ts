@@ -6,6 +6,8 @@ export const FORMAT_VERSION = 1;
 
 export interface Settings {
   unit: Unit;
+  /** ISO timestamp of the last settings change, for merging. */
+  updatedAt: string;
 }
 
 export interface AppState {
@@ -15,7 +17,7 @@ export interface AppState {
 }
 
 export const EMPTY_STATE: AppState = {
-  settings: { unit: 'kg' },
+  settings: { unit: 'kg', updatedAt: '1970-01-01T00:00:00.000Z' },
   exercises: [],
   workouts: [],
 };
@@ -24,6 +26,16 @@ export class FormatError extends Error {}
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Items written before timestamps existed count as changed at the epoch. */
+function withTimestamps(value: unknown): unknown[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((item) =>
+    isObject(item) && typeof item.updatedAt !== 'string'
+      ? { ...item, updatedAt: EMPTY_STATE.settings.updatedAt }
+      : item,
+  );
+}
 
 export function serializeState(state: AppState): string {
   return JSON.stringify({ format: FORMAT_VERSION, ...state }, null, 2) + '\n';
@@ -47,8 +59,8 @@ export function parseState(text: string): AppState {
   const settings = isObject(raw.settings) ? raw.settings : {};
   return {
     settings: { ...EMPTY_STATE.settings, ...(settings as Partial<Settings>) },
-    exercises: Array.isArray(raw.exercises) ? (raw.exercises as Exercise[]) : [],
-    workouts: Array.isArray(raw.workouts) ? (raw.workouts as Workout[]) : [],
+    exercises: withTimestamps(raw.exercises) as Exercise[],
+    workouts: withTimestamps(raw.workouts) as Workout[],
   };
 }
 

@@ -12,6 +12,7 @@ export const squat: Exercise = {
   defaultSets: 5,
   defaultReps: 5,
   restSeconds: 180,
+  updatedAt: '2026-12-01T00:00:00.000Z',
 };
 
 export function session(

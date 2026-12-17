@@ -1,6 +1,7 @@
 import { Link, router } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { live } from '@/domain/sync';
 import { formatWeight } from '@/domain/units';
 import { useStore } from '@/store/StoreProvider';
 import { Button } from '@/ui/components';
@@ -10,7 +11,7 @@ import { colors, space } from '@/ui/theme';
 export default function Exercises() {
   const { state } = useStore();
   const { unit } = state.settings;
-  const exercises = state.exercises.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const exercises = live(state.exercises).sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <Screen

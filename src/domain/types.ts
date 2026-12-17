@@ -2,10 +2,18 @@ import { Grams } from './weight';
 
 export type Id = string;
 
+/** Fields that let two copies of the data be merged item by item. */
+export interface Syncable {
+  id: Id;
+  /** ISO timestamp of the last change. */
+  updatedAt: string;
+  /** Set instead of removing the item, so the deletion reaches other devices. */
+  deletedAt?: string;
+}
+
 export type Equipment = 'barbell' | 'dumbbell' | 'machine' | 'bodyweight';
 
-export interface Exercise {
-  id: Id;
+export interface Exercise extends Syncable {
   name: string;
   /** Current working weight, shared by every workout that uses the exercise. */
   weight: Grams;
@@ -29,8 +37,7 @@ export interface WorkoutExercise {
   restSeconds?: number;
 }
 
-export interface Workout {
-  id: Id;
+export interface Workout extends Syncable {
   name: string;
   /** Position in the rotation (A = 0, B = 1, …). */
   position: number;

@@ -1,33 +1,44 @@
 import { AppState, Settings } from '@/domain/storage';
 import { Exercise, Id } from '@/domain/types';
 
-export type Action =
-  | { type: 'loaded'; state: AppState }
+type Change =
   | { type: 'saveExercise'; exercise: Exercise }
   | { type: 'deleteExercise'; id: Id }
-  | { type: 'updateSettings'; settings: Partial<Settings> };
+  | { type: 'updateSettings'; settings: Partial<Omit<Settings, 'updatedAt'>> };
+
+/** `at` is the change time (ISO); it defaults to now and is set explicitly in tests. */
+export type Action = { type: 'loaded'; state: AppState } | (Change & { at?: string });
 
 export function reducer(state: AppState, action: Action): AppState {
+  if (action.type === 'loaded') return action.state;
+  const at = action.at ?? new Date().toISOString();
   switch (action.type) {
-    case 'loaded':
-      return action.state;
     case 'saveExercise': {
-      const exists = state.exercises.some((e) => e.id === action.exercise.id);
+      const exercise = { ...action.exercise, updatedAt: at };
+      const exists = state.exercises.some((e) => e.id === exercise.id);
       const exercises = exists
-        ? state.exercises.map((e) => (e.id === action.exercise.id ? action.exercise : e))
-        : [...state.exercises, action.exercise];
+        ? state.exercises.map((e) => (e.id === exercise.id ? exercise : e))
+        : [...state.exercises, exercise];
       return { ...state, exercises };
     }
     case 'deleteExercise':
+      // Keep a tombstone so the deletion syncs; drop it from workouts that use it.
       return {
         ...state,
-        exercises: state.exercises.filter((e) => e.id !== action.id),
-        workouts: state.workouts.map((w) => ({
-          ...w,
-          exercises: w.exercises.filter((x) => x.exerciseId !== action.id),
-        })),
+        exercises: state.exercises.map((e) =>
+          e.id === action.id ? { ...e, deletedAt: at, updatedAt: at } : e,
+        ),
+        workouts: state.workouts.map((w) =>
+          w.exercises.some((x) => x.exerciseId === action.id)
+            ? {
+                ...w,
+                updatedAt: at,
+                exercises: w.exercises.filter((x) => x.exerciseId !== action.id),
+              }
+            : w,
+        ),
       };
     case 'updateSettings':
-      return { ...state, settings: { ...state.settings, ...action.settings } };
+      return { ...state, settings: { ...state.settings, ...action.settings, updatedAt: at } };
   }
 }
