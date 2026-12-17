@@ -1,8 +1,10 @@
-import { Link, Stack } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatWeight } from '@/domain/units';
 import { useStore } from '@/store/StoreProvider';
+import { Button } from '@/ui/components';
+import { Screen } from '@/ui/Screen';
 import { colors, space } from '@/ui/theme';
 
 export default function Exercises() {
@@ -11,28 +13,17 @@ export default function Exercises() {
   const exercises = state.exercises.slice().sort((a, b) => a.name.localeCompare(b.name));
 
   return (
-    <View style={{ flex: 1 }}>
-      <Stack.Screen
-        options={{
-          title: 'Exercises',
-          headerRight: () => (
-            <View style={{ flexDirection: 'row', gap: space.l }}>
-              <Link href="/settings" style={styles.headerLink}>
-                Settings
-              </Link>
-              <Link href="/exercise/new" style={styles.headerLink}>
-                Add
-              </Link>
-            </View>
-          ),
-        }}
-      />
+    <Screen
+      title="Exercises"
+      action={{ label: 'Settings', onPress: () => router.push('/settings') }}
+      footer={<Button title="Add exercise" onPress={() => router.push('/exercise/new')} />}
+    >
       <FlatList
         data={exercises}
         keyExtractor={(e) => e.id}
-        contentContainerStyle={{ padding: space.l, gap: space.s }}
+        contentContainerStyle={{ paddingHorizontal: space.l, paddingBottom: space.l, gap: space.s }}
         ListEmptyComponent={
-          <Text style={styles.empty}>No exercises yet. Tap “Add” to create one.</Text>
+          <Text style={styles.empty}>No exercises yet. Add the ones you do, like Squat or Bench press.</Text>
         }
         renderItem={({ item }) => (
           <Link href={{ pathname: '/exercise/[id]', params: { id: item.id } }} asChild>
@@ -53,12 +44,11 @@ export default function Exercises() {
           </Link>
         )}
       />
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  headerLink: { color: colors.accent, fontSize: 17 },
   empty: { color: colors.muted, textAlign: 'center', marginTop: space.xl },
   card: {
     backgroundColor: colors.card,

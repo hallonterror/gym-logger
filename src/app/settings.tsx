@@ -1,9 +1,9 @@
-import { Stack } from 'expo-router';
 import { ScrollView, Text } from 'react-native';
 
 import { Unit } from '@/domain/units';
 import { useStore } from '@/store/StoreProvider';
 import { Segmented } from '@/ui/components';
+import { Screen } from '@/ui/Screen';
 import { colors, space } from '@/ui/theme';
 
 const UNITS: { value: Unit; label: string }[] = [
@@ -14,8 +14,8 @@ const UNITS: { value: Unit; label: string }[] = [
 export default function Settings() {
   const { state, dispatch } = useStore();
   return (
-    <ScrollView contentContainerStyle={{ padding: space.l }}>
-      <Stack.Screen options={{ title: 'Settings' }} />
+    <Screen title="Settings" back>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: space.l }}>
       <Segmented
         label="Units"
         options={UNITS}
@@ -25,7 +25,8 @@ export default function Settings() {
       <Text style={{ color: colors.muted }}>
         Weights are stored exactly and only shown in the chosen unit, so switching back and forth
         loses nothing.
-      </Text>
-    </ScrollView>
+        </Text>
+      </ScrollView>
+    </Screen>
   );
 }

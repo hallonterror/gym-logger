@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, ScrollView, Text } from 'react-native';
 
@@ -7,6 +7,7 @@ import { Equipment } from '@/domain/types';
 import { formatWeight, parseWeight } from '@/domain/units';
 import { useStore } from '@/store/StoreProvider';
 import { Button, Field, Row, Segmented } from '@/ui/components';
+import { Screen } from '@/ui/Screen';
 import { colors, space } from '@/ui/theme';
 
 const EQUIPMENT: { value: Equipment; label: string }[] = [
@@ -98,8 +99,8 @@ export default function EditExercise() {
   const weightLabel = equipment === 'dumbbell' ? `Weight per dumbbell (${unit})` : `Weight (${unit})`;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: space.l }} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: isNew ? 'New exercise' : original.name }} />
+    <Screen title={isNew ? 'New exercise' : original.name} back>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: space.l, paddingBottom: space.xl }} keyboardShouldPersistTaps="handled">
       <Field label="Name" value={name} onChangeText={setName} placeholder="e.g. Squat" autoFocus={isNew} />
       <Segmented label="Equipment" options={EQUIPMENT} value={equipment} onChange={setEquipment} />
       <Row>
@@ -133,5 +134,6 @@ export default function EditExercise() {
       <Button title="Save" onPress={save} disabled={problems.length > 0} />
       {!isNew ? <Button title="Delete exercise" kind="plain" onPress={remove} /> : null}
     </ScrollView>
+    </Screen>
   );
 }
