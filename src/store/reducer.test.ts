@@ -19,7 +19,14 @@ describe('reducer', () => {
       {
         ...EMPTY_STATE,
         exercises: [squat],
-        workouts: [{ id: 'A', name: 'A', position: 0, exercises: [{ exerciseId: squat.id, sets: 5, reps: 5 }] }],
+        workouts: [
+          {
+            id: 'A',
+            name: 'A',
+            position: 0,
+            exercises: [{ exerciseId: squat.id, sets: 5, reps: 5 }],
+          },
+        ],
       },
       { type: 'deleteExercise', id: squat.id },
     );
@@ -27,6 +34,8 @@ describe('reducer', () => {
   });
 
   it('merges settings', () => {
-    expect(reducer(EMPTY_STATE, { type: 'updateSettings', settings: { unit: 'lb' } }).settings.unit).toBe('lb');
+    expect(
+      reducer(EMPTY_STATE, { type: 'updateSettings', settings: { unit: 'lb' } }).settings.unit,
+    ).toBe('lb');
   });
 });

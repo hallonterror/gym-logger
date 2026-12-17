@@ -83,57 +83,88 @@ export default function EditExercise() {
   }
 
   function remove() {
-    Alert.alert(`Delete ${original.name}?`, 'It is also removed from every workout. Logged sessions are kept.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          dispatch({ type: 'deleteExercise', id: original.id });
-          router.back();
+    Alert.alert(
+      `Delete ${original.name}?`,
+      'It is also removed from every workout. Logged sessions are kept.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            dispatch({ type: 'deleteExercise', id: original.id });
+            router.back();
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
-  const weightLabel = equipment === 'dumbbell' ? `Weight per dumbbell (${unit})` : `Weight (${unit})`;
+  const weightLabel =
+    equipment === 'dumbbell' ? `Weight per dumbbell (${unit})` : `Weight (${unit})`;
 
   return (
     <Screen title={isNew ? 'New exercise' : original.name} back>
-    <ScrollView contentContainerStyle={{ paddingHorizontal: space.l, paddingBottom: space.xl }} keyboardShouldPersistTaps="handled">
-      <Field label="Name" value={name} onChangeText={setName} placeholder="e.g. Squat" autoFocus={isNew} />
-      <Segmented label="Equipment" options={EQUIPMENT} value={equipment} onChange={setEquipment} />
-      <Row>
-        <Field label={weightLabel} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" />
+      <ScrollView
+        contentContainerStyle={{ paddingHorizontal: space.l, paddingBottom: space.xl }}
+        keyboardShouldPersistTaps="handled"
+      >
         <Field
-          label={`Increment (${unit})`}
-          value={increment}
-          onChangeText={setIncrement}
-          keyboardType="decimal-pad"
-          hint="Added when all sets succeed"
+          label="Name"
+          value={name}
+          onChangeText={setName}
+          placeholder="e.g. Squat"
+          autoFocus={isNew}
         />
-      </Row>
-      {equipment === 'barbell' ? (
-        <Field label={`Bar weight (${unit})`} value={barWeight} onChangeText={setBarWeight} keyboardType="decimal-pad" />
-      ) : null}
-      <Row>
-        <Field label="Sets" value={sets} onChangeText={setSets} keyboardType="number-pad" />
-        <Field label="Reps" value={reps} onChangeText={setReps} keyboardType="number-pad" />
-        <Field label="Rest (s)" value={rest} onChangeText={setRest} keyboardType="number-pad" />
-      </Row>
-      <Field
-        label="Note"
-        value={note}
-        onChangeText={setNote}
-        placeholder="e.g. pin 7, seat 3, blue band"
-        multiline
-      />
-      {problems.length > 0 ? (
-        <Text style={{ color: colors.danger, marginBottom: space.s }}>Needs {problems.join(', ')}.</Text>
-      ) : null}
-      <Button title="Save" onPress={save} disabled={problems.length > 0} />
-      {!isNew ? <Button title="Delete exercise" kind="plain" onPress={remove} /> : null}
-    </ScrollView>
+        <Segmented
+          label="Equipment"
+          options={EQUIPMENT}
+          value={equipment}
+          onChange={setEquipment}
+        />
+        <Row>
+          <Field
+            label={weightLabel}
+            value={weight}
+            onChangeText={setWeight}
+            keyboardType="decimal-pad"
+          />
+          <Field
+            label={`Increment (${unit})`}
+            value={increment}
+            onChangeText={setIncrement}
+            keyboardType="decimal-pad"
+            hint="Added when all sets succeed"
+          />
+        </Row>
+        {equipment === 'barbell' ? (
+          <Field
+            label={`Bar weight (${unit})`}
+            value={barWeight}
+            onChangeText={setBarWeight}
+            keyboardType="decimal-pad"
+          />
+        ) : null}
+        <Row>
+          <Field label="Sets" value={sets} onChangeText={setSets} keyboardType="number-pad" />
+          <Field label="Reps" value={reps} onChangeText={setReps} keyboardType="number-pad" />
+          <Field label="Rest (s)" value={rest} onChangeText={setRest} keyboardType="number-pad" />
+        </Row>
+        <Field
+          label="Note"
+          value={note}
+          onChangeText={setNote}
+          placeholder="e.g. pin 7, seat 3, blue band"
+          multiline
+        />
+        {problems.length > 0 ? (
+          <Text style={{ color: colors.danger, marginBottom: space.s }}>
+            Needs {problems.join(', ')}.
+          </Text>
+        ) : null}
+        <Button title="Save" onPress={save} disabled={problems.length > 0} />
+        {!isNew ? <Button title="Delete exercise" kind="plain" onPress={remove} /> : null}
+      </ScrollView>
     </Screen>
   );
 }

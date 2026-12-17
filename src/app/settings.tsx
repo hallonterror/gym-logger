@@ -16,15 +16,15 @@ export default function Settings() {
   return (
     <Screen title="Settings" back>
       <ScrollView contentContainerStyle={{ paddingHorizontal: space.l }}>
-      <Segmented
-        label="Units"
-        options={UNITS}
-        value={state.settings.unit}
-        onChange={(unit) => dispatch({ type: 'updateSettings', settings: { unit } })}
-      />
-      <Text style={{ color: colors.muted }}>
-        Weights are stored exactly and only shown in the chosen unit, so switching back and forth
-        loses nothing.
+        <Segmented
+          label="Units"
+          options={UNITS}
+          value={state.settings.unit}
+          onChange={(unit) => dispatch({ type: 'updateSettings', settings: { unit } })}
+        />
+        <Text style={{ color: colors.muted }}>
+          Weights are stored exactly and only shown in the chosen unit, so switching back and forth
+          loses nothing.
         </Text>
       </ScrollView>
     </Screen>

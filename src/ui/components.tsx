@@ -3,7 +3,11 @@ import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 're
 
 import { colors, space } from './theme';
 
-export function Field({ label, hint, ...input }: TextInputProps & { label: string; hint?: string }) {
+export function Field({
+  label,
+  hint,
+  ...input
+}: TextInputProps & { label: string; hint?: string }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>

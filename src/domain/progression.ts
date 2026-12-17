@@ -28,10 +28,7 @@ export function nextWeight(exercise: Exercise, entry: SessionEntry): Grams {
 }
 
 /** Applies progression for every exercise in a finished session. */
-export function applyProgression(
-  exercises: readonly Exercise[],
-  session: Session,
-): Exercise[] {
+export function applyProgression(exercises: readonly Exercise[], session: Session): Exercise[] {
   const entries = new Map(session.entries.map((e) => [e.exerciseId, e]));
   return exercises.map((exercise) => {
     const entry = entries.get(exercise.id);

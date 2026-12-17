@@ -92,9 +92,7 @@ export function loadBar(
   let reached = target;
   while (reached > 0 && best[reached] === INF) reached--;
 
-  const perSide = choice[reached]
-    .map((i) => plates[i])
-    .sort((a, b) => b.weight - a.weight);
+  const perSide = choice[reached].map((i) => plates[i]).sort((a, b) => b.weight - a.weight);
   const loaded = bar + 2 * reached * unit;
   return { perSide, loaded, remainder: total - loaded };
 }

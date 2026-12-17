@@ -40,7 +40,9 @@ export function parseState(text: string): AppState {
   if (!isObject(raw)) throw new FormatError('state.json must hold an object');
   const format = typeof raw.format === 'number' ? raw.format : 1;
   if (format > FORMAT_VERSION) {
-    throw new FormatError(`state.json has format ${format}; this app reads up to ${FORMAT_VERSION}`);
+    throw new FormatError(
+      `state.json has format ${format}; this app reads up to ${FORMAT_VERSION}`,
+    );
   }
   const settings = isObject(raw.settings) ? raw.settings : {};
   return {

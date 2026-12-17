@@ -1,4 +1,12 @@
-import { createContext, ReactNode, useContext, useEffect, useReducer, useRef, useState } from 'react';
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { AppState, EMPTY_STATE } from '@/domain/storage';

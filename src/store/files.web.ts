@@ -32,7 +32,9 @@ function write(key: string, value: string) {
 export async function load(): Promise<Loaded> {
   const stateText = read(STATE_KEY);
   const sessionsText = read(SESSIONS_KEY);
-  const { sessions, badLines } = sessionsText ? parseSessions(sessionsText) : { sessions: [], badLines: [] };
+  const { sessions, badLines } = sessionsText
+    ? parseSessions(sessionsText)
+    : { sessions: [], badLines: [] };
   return { state: stateText ? parseState(stateText) : EMPTY_STATE, sessions, badLines };
 }
 

@@ -23,7 +23,9 @@ export default function Exercises() {
         keyExtractor={(e) => e.id}
         contentContainerStyle={{ paddingHorizontal: space.l, paddingBottom: space.l, gap: space.s }}
         ListEmptyComponent={
-          <Text style={styles.empty}>No exercises yet. Add the ones you do, like Squat or Bench press.</Text>
+          <Text style={styles.empty}>
+            No exercises yet. Add the ones you do, like Squat or Bench press.
+          </Text>
         }
         renderItem={({ item }) => (
           <Link href={{ pathname: '/exercise/[id]', params: { id: item.id } }} asChild>
