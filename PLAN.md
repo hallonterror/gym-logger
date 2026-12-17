@@ -10,7 +10,7 @@ iPhone; Android is the main target for now.
 | App framework  | Expo (React Native) + TypeScript         | One codebase for Android and iOS; runs in Expo Go on a phone without a build |
 | Navigation     | Expo Router (`src/app/`)                 | File-based routes, Expo's default |
 | Storage        | JSON/JSONL files via `expo-file-system`  | Local-first, trivially parseable and exportable, easy to mirror to the cloud |
-| Backup         | Export button → zip of the files → Android share sheet (e.g. Save to OneDrive) | No sign-in or app registration; stays in Expo Go |
+| Sync           | OneDrive app folder via Microsoft Graph (`expo-auth-session`, PKCE) | Your existing backup provider; same plain files on every device |
 | Domain logic   | Pure TS in `src/domain/`, no RN imports  | Unit-tested with Jest, independent of the UI |
 | Rest timer     | `expo-keep-awake`, `Vibration`, `expo-audio`, `expo-notifications` | Screen stays on, phone buzzes and dings; notification if the app is in the background |
 | Graphs         | `react-native-svg` with a small line chart of our own | Few dependencies, enough for one line per exercise |
@@ -42,7 +42,8 @@ exactly. The UI shows kg.
 
 ## Storage format
 
-Two files in the app's document folder, mirrored as-is to the cloud:
+Two files in the app's document folder, mirrored to `Apps/Gym Logger/` in
+OneDrive:
 
 - `state.json`: `{ "format": 1, "settings": {…}, "exercises": […], "workouts": […] }`
 - `sessions.jsonl`: one finished session per line, appended and never rewritten.
@@ -50,7 +51,15 @@ Two files in the app's document folder, mirrored as-is to the cloud:
   conflict handling to speak of.
 
 Weights are in grams in both files. A JSONL line is a `Session` from
-`src/domain/types.ts`.
+`src/domain/types.ts`. Exercises, workouts and settings carry `updatedAt`, and
+deletions leave a `deletedAt` tombstone, so two copies of `state.json` merge
+item by item (newest change wins; `src/domain/sync.ts`).
+
+Sync: on start and shortly after each change, download both files, merge with
+the local copy, write the result locally and upload it if it changed (with
+the file's eTag, so a concurrent upload from another device triggers a re-merge
+instead of being overwritten). The local files stay the source of truth, so
+the app works offline.
 
 ## Set interaction
 
@@ -80,13 +89,16 @@ Every milestone ends in something that runs on the phone.
 - [ ] **M8 Plate visualisation**: draws the bar with the fewest plates that
       make the total, Eleiko colours, configurable plate inventory.
 - [ ] **M9 Deload prompt**: wire the deload rule into starting a session.
-- [ ] **M10 Backup**: "Export" builds `gym-logger-YYYY-MM-DD.zip` with both
-      files and opens the share sheet; "Import" picks a zip and merges it
-      (sessions by id). Home screen shows days since the last export.
-- [ ] **M11 Polish**: settings (plate inventory, deload rule, default rest),
-      APK via EAS, try it on iOS.
-- [ ] *Later, maybe*: automatic OneDrive sync (Microsoft sign-in, app folder
-      scope; needs a development build instead of Expo Go).
+- [ ] **M10 OneDrive sync**: Microsoft sign-in (Files.ReadWrite.AppFolder,
+      offline_access) in Settings; sync engine as described above. Testable on
+      the web preview first; phones need a development build.
+      - [x] Mergeable state (timestamps, tombstones, merge rules)
+      - [ ] App registration (user, in Entra admin center) → client id
+      - [ ] Sign-in + token storage, Graph client, sync engine, status in Settings
+- [ ] **M11 Real builds**: development/standalone build for Android (APK) and
+      iPhone, so the app runs without Expo Go.
+- [ ] **M12 Polish**: settings (plate inventory, deload rule, default rest),
+      export button (zip of both files) as an extra.
 
 ## Conventions
 
@@ -103,13 +115,14 @@ Every milestone ends in something that runs on the phone.
 - **Units**: kg or lb as one app-wide setting. Storage stays in grams; lb
   mode shows lb and uses an lb plate set (45/35/25/10/5/2.5).
 
-- **Storage**: local JSON + JSONL files are the source of truth. Backup is a
-  manual zip export sent to OneDrive through the share sheet; automatic sync
-  is postponed.
+- **Storage**: local JSON + JSONL files are the source of truth, synced to an
+  OneDrive app folder so iPhone, Android and the web preview share data.
+  Expo Go is only a development tool; the app will run as a real build.
 
 ## Next steps
 
-- **M3 Workouts** is next: `Workout` exists in `src/domain/types.ts` and the
+- **M10 OneDrive sync** is in progress (waiting for the app's client id).
+- **M3 Workouts**: `Workout` exists in `src/domain/types.ts` and the
   rotation logic in `src/domain/schedule.ts`; add reducer actions
   (`saveWorkout`, `deleteWorkout`, reorder), a workout list/editor under
   `src/app/`, and on the home screen show the suggested next workout with a way
