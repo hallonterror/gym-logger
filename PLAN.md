@@ -65,7 +65,7 @@ Every milestone ends in something that runs on the phone.
 - [x] **M0 Setup**: repo, Commitizen, Keep a Changelog, Expo scaffold, plan.
 - [x] **M1 Domain core**: types, plate calculator, progression, volume and
       deload rules, all unit-tested.
-- [ ] **M2 Storage + exercises**: JSON/JSONL file store with a format
+- [x] **M2 Storage + exercises**: JSON/JSONL file store with a format
       version; list, create and edit exercises (name, weight, increment, note);
       kg/lb setting.
 - [ ] **M3 Workouts**: create a workout from exercises with sets × reps; reorder;
