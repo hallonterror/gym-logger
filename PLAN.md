@@ -10,7 +10,7 @@ iPhone; Android is the main target for now.
 | App framework  | Expo (React Native) + TypeScript         | One codebase for Android and iOS; runs in Expo Go on a phone without a build |
 | Navigation     | Expo Router (`src/app/`)                 | File-based routes, Expo's default |
 | Storage        | JSON/JSONL files via `expo-file-system`  | Local-first, trivially parseable and exportable, easy to mirror to the cloud |
-| Cloud sync     | OneDrive (Microsoft Graph, app folder) first; Google Drive later | OneDrive is the main backup; same file layout everywhere |
+| Backup         | Export button → zip of the files → Android share sheet (e.g. Save to OneDrive) | No sign-in or app registration; stays in Expo Go |
 | Domain logic   | Pure TS in `src/domain/`, no RN imports  | Unit-tested with Jest, independent of the UI |
 | Rest timer     | `expo-keep-awake`, `Vibration`, `expo-audio`, `expo-notifications` | Screen stays on, phone buzzes and dings; notification if the app is in the background |
 | Graphs         | `react-native-svg` with a small line chart of our own | Few dependencies, enough for one line per exercise |
@@ -80,11 +80,13 @@ Every milestone ends in something that runs on the phone.
 - [ ] **M8 Plate visualisation**: draws the bar with the fewest plates that
       make the total, Eleiko colours, configurable plate inventory.
 - [ ] **M9 Deload prompt**: wire the deload rule into starting a session.
-- [ ] **M10 Export**: share/export the two files from the app; import them back.
-- [ ] **M11 OneDrive sync**: Microsoft sign-in (app folder scope), upload on
-      change, merge on start. Needs a development build instead of Expo Go.
-- [ ] **M12 Polish**: settings (plate inventory, deload rule, default rest),
-      APK via EAS, try it on iOS; Google Drive as a second sync target.
+- [ ] **M10 Backup**: "Export" builds `gym-logger-YYYY-MM-DD.zip` with both
+      files and opens the share sheet; "Import" picks a zip and merges it
+      (sessions by id). Home screen shows days since the last export.
+- [ ] **M11 Polish**: settings (plate inventory, deload rule, default rest),
+      APK via EAS, try it on iOS.
+- [ ] *Later, maybe*: automatic OneDrive sync (Microsoft sign-in, app folder
+      scope; needs a development build instead of Expo Go).
 
 ## Conventions
 
@@ -101,8 +103,9 @@ Every milestone ends in something that runs on the phone.
 - **Units**: kg or lb as one app-wide setting. Storage stays in grams; lb
   mode shows lb and uses an lb plate set (45/35/25/10/5/2.5).
 
-- **Storage**: local JSON + JSONL files as the source of truth, mirrored to
-  OneDrive; export button as a fallback.
+- **Storage**: local JSON + JSONL files are the source of truth. Backup is a
+  manual zip export sent to OneDrive through the share sheet; automatic sync
+  is postponed.
 
 ## Working on it
 
