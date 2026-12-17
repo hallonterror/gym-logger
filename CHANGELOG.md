@@ -8,3 +8,11 @@ Entries are generated from [Conventional Commits](https://www.conventionalcommit
 by [Commitizen](https://commitizen-tools.github.io/commitizen/) (`cz bump`).
 
 ## [Unreleased]
+
+
+### Added
+
+- **domain**: add deload suggestion and workout rotation
+- **domain**: add core types, set progression and volume rules
+- **domain**: add plate calculator with Eleiko colours
+- **domain**: add gram-based weight helpers

@@ -50,7 +50,7 @@ Long-press opens editing (reps actually done, weight).
 Every milestone ends in something that runs on the phone.
 
 - [x] **M0 Setup**: repo, Commitizen, Keep a Changelog, Expo scaffold, plan.
-- [ ] **M1 Domain core**: types, plate calculator, progression, volume and
+- [x] **M1 Domain core**: types, plate calculator, progression, volume and
       deload rules, all unit-tested.
 - [ ] **M2 Storage + exercises**: SQLite schema and migrations; list, create
       and edit exercises (name, weight, increment, note).
@@ -82,3 +82,14 @@ Every milestone ends in something that runs on the phone.
   or should "next" be chosen by hand?
 - Should dumbbells show per-hand plates, or is a free-text weight enough?
 - Is lb support needed? (Assumed kg only.)
+
+## Working on it
+
+```sh
+npm install          # also points git at .githooks (Conventional Commit check)
+npm test             # domain unit tests
+npm run typecheck
+npx expo start       # scan the QR code with Expo Go on the phone
+cz commit            # guided Conventional Commit (pip install commitizen)
+cz bump              # new version + CHANGELOG.md section + git tag
+```
