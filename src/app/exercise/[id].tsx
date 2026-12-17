@@ -6,7 +6,7 @@ import { newExercise } from '@/domain/defaults';
 import { Equipment } from '@/domain/types';
 import { formatWeight, parseWeight } from '@/domain/units';
 import { useStore } from '@/store/StoreProvider';
-import { Button, Field, Row, Segmented } from '@/ui/components';
+import { Button, Field, KeyboardDoneBar, Row, Segmented } from '@/ui/components';
 import { Screen } from '@/ui/Screen';
 import { colors, space } from '@/ui/theme';
 
@@ -104,10 +104,16 @@ export default function EditExercise() {
     equipment === 'dumbbell' ? `Weight per dumbbell (${unit})` : `Weight (${unit})`;
 
   return (
-    <Screen title={isNew ? 'New exercise' : original.name} back>
+    <Screen
+      title={isNew ? 'New exercise' : original.name}
+      back
+      action={{ label: 'Save', onPress: save, disabled: problems.length > 0 }}
+    >
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: space.l, paddingBottom: space.xl }}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        automaticallyAdjustKeyboardInsets
       >
         <Field
           label="Name"
@@ -155,7 +161,6 @@ export default function EditExercise() {
           value={note}
           onChangeText={setNote}
           placeholder="e.g. pin 7, seat 3, blue band"
-          multiline
         />
         {problems.length > 0 ? (
           <Text style={{ color: colors.danger, marginBottom: space.s }}>
@@ -165,6 +170,7 @@ export default function EditExercise() {
         <Button title="Save" onPress={save} disabled={problems.length > 0} />
         {!isNew ? <Button title="Delete exercise" kind="plain" onPress={remove} /> : null}
       </ScrollView>
+      <KeyboardDoneBar />
     </Screen>
   );
 }

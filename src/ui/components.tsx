@@ -1,7 +1,36 @@
 import { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import {
+  InputAccessoryView,
+  Keyboard,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
+} from 'react-native';
 
 import { colors, space } from './theme';
+
+const KEYBOARD_DONE_ID = 'keyboard-done';
+
+/**
+ * iOS number pads have no return key. Render this once per screen that has
+ * Fields: it puts a "Done" bar above the keyboard that closes it.
+ */
+export function KeyboardDoneBar() {
+  if (Platform.OS !== 'ios') return null;
+  return (
+    <InputAccessoryView nativeID={KEYBOARD_DONE_ID}>
+      <View style={styles.doneBar}>
+        <Pressable accessibilityRole="button" hitSlop={12} onPress={() => Keyboard.dismiss()}>
+          <Text style={styles.doneText}>Done</Text>
+        </Pressable>
+      </View>
+    </InputAccessoryView>
+  );
+}
 
 export function Field({
   label,
@@ -11,7 +40,13 @@ export function Field({
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput style={styles.input} placeholderTextColor={colors.muted} {...input} />
+      <TextInput
+        style={styles.input}
+        placeholderTextColor={colors.muted}
+        returnKeyType="done"
+        inputAccessoryViewID={Platform.OS === 'ios' ? KEYBOARD_DONE_ID : undefined}
+        {...input}
+      />
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </View>
   );
@@ -107,5 +142,15 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: colors.card,
   },
+  doneBar: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingHorizontal: space.l,
+    paddingVertical: space.s,
+    backgroundColor: '#f1f1f3',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  doneText: { color: colors.accent, fontSize: 17, fontWeight: '600' },
   segment: { flex: 1, paddingVertical: space.s + 2, alignItems: 'center' },
 });

@@ -8,6 +8,7 @@ import { colors, space } from './theme';
 export interface HeaderAction {
   label: string;
   onPress: () => void;
+  disabled?: boolean;
 }
 
 /**
@@ -46,8 +47,16 @@ export function Screen({
           {title}
         </Text>
         {action ? (
-          <Pressable accessibilityRole="button" hitSlop={12} onPress={action.onPress}>
-            <Text style={styles.action}>{action.label}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !!action.disabled }}
+            disabled={action.disabled}
+            hitSlop={12}
+            onPress={action.onPress}
+          >
+            <Text style={[styles.action, action.disabled && { opacity: 0.35 }]}>
+              {action.label}
+            </Text>
           </Pressable>
         ) : null}
       </View>
