@@ -122,15 +122,16 @@ Every milestone ends in something that runs on the phone.
 
 ## Next steps
 
-- **M4 Live session** is next: start the suggested (or any) workout, tick
-  off sets, finish → append to sessions.jsonl and apply progression.
-- Done before: `Workout` exists in `src/domain/types.ts` and the
-  rotation logic in `src/domain/schedule.ts`; add reducer actions
-  (`saveWorkout`, `deleteWorkout`, reorder), a workout list/editor under
-  `src/app/`, and on the home screen show the suggested next workout with a way
-  to start any other one instead.
-- Run the app on a phone (`npx expo start`, Expo Go) and fix anything the first
-  real run turns up: M2's screens have only been type-checked and bundled.
+- **M4 Live session** is next: start the suggested workout (or pick another
+  from the home screen), tick off sets (done/failed), finish → append to
+  `sessions.jsonl`, apply progression (`applyProgression` in
+  `src/domain/progression.ts`). Sessions already sync and merge by id.
+- **M11 Real builds** then lets phones use OneDrive sync (Expo Go can't do
+  the Microsoft sign-in).
+- Checking UI: `npx expo export -p web` and screenshot it in a headless
+  browser; the web preview stores data in localStorage (`files.web.ts`).
+  Avoid `<Link asChild>` around a Pressable with a style array: it crashes
+  on web. Use `router.push` in `onPress`.
 - Tooling notes: `expo install` needs `EXPO_OFFLINE=1` where api.expo.dev is
   blocked; `npm run bundle` checks the Android bundle builds.
 
