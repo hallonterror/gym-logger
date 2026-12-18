@@ -1,6 +1,6 @@
 import { newId } from './id';
 import { nextSet } from './progression';
-import { Exercise, Id, Session, SetState, Workout } from './types';
+import { Exercise, Id, Rest, Session, SetState, Workout } from './types';
 import { Grams } from './weight';
 
 /** A new session for a workout, using each exercise's current weight. */
@@ -60,5 +60,47 @@ export function pendingSets(session: Session): number {
 }
 
 export function finishSession(session: Session, now: Date = new Date()): Session {
-  return { ...session, finishedAt: now.toISOString() };
+  const { rest: _rest, ...logged } = session;
+  return { ...logged, finishedAt: now.toISOString() };
+}
+
+/**
+ * Taps a set and starts a rest of `restSeconds` when the tap completes a set
+ * (untouched → done). Further taps that only count down reps leave the timer alone.
+ */
+export function tapSetAndRest(
+  session: Session,
+  exerciseId: Id,
+  setIndex: number,
+  restSeconds: number,
+  now: Date = new Date(),
+): Session {
+  const before = session.entries.find((e) => e.exerciseId === exerciseId)?.sets[setIndex];
+  const tapped = tapSet(session, exerciseId, setIndex);
+  if (before?.state !== 'pending' || restSeconds <= 0) return tapped;
+  return { ...tapped, rest: startRest(restSeconds, now) };
+}
+
+export function startRest(seconds: number, now: Date = new Date()): Rest {
+  return { endsAt: new Date(now.getTime() + seconds * 1000).toISOString(), seconds };
+}
+
+/** Whole seconds left, never below 0. */
+export function restRemaining(rest: Rest, now: Date = new Date()): number {
+  return Math.max(0, Math.ceil((new Date(rest.endsAt).getTime() - now.getTime()) / 1000));
+}
+
+/** Adds (or with a negative value, removes) time from the current rest. */
+export function extendRest(rest: Rest, seconds: number, now: Date = new Date()): Rest {
+  const left = restRemaining(rest, now);
+  const next = Math.max(0, left + seconds);
+  return {
+    endsAt: new Date(now.getTime() + next * 1000).toISOString(),
+    seconds: Math.max(rest.seconds, next),
+  };
+}
+
+/** 95 → "1:35". */
+export function formatSeconds(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }

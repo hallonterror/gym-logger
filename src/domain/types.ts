@@ -68,4 +68,13 @@ export interface Session {
   startedAt: string;
   finishedAt?: string;
   entries: SessionEntry[];
+  /** Rest countdown in progress. Only on the workout in progress; never logged. */
+  rest?: Rest;
+}
+
+export interface Rest {
+  /** ISO time the rest is over. */
+  endsAt: string;
+  /** Length of this rest, for the progress bar. */
+  seconds: number;
 }
