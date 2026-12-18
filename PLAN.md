@@ -79,7 +79,7 @@ Every milestone ends in something that runs on the phone.
       kg/lb setting.
 - [x] **M3 Workouts**: create a workout from exercises with sets × reps; reorder;
       set the rotation.
-- [ ] **M4 Live session**: start the next workout, check off sets
+- [x] **M4 Live session**: start the next workout, check off sets
       (done/failed), finish → saved to the log, progression applied.
 - [ ] **M5 Rest timer**: starts on set completion, countdown, keep-awake,
       vibrate + ding at zero, notification if the app is in the background.
@@ -122,10 +122,10 @@ Every milestone ends in something that runs on the phone.
 
 ## Next steps
 
-- **M4 Live session** is next: start the suggested workout (or pick another
-  from the home screen), tick off sets (done/failed), finish → append to
-  `sessions.jsonl`, apply progression (`applyProgression` in
-  `src/domain/progression.ts`). Sessions already sync and merge by id.
+- **M5 Rest timer** is next: start a countdown when a set is marked done
+  (exercise `restSeconds`), keep the screen awake during a session, vibrate
+  and ding at zero, and notify if the app is in the background. The workout
+  in progress lives in `active` (StoreProvider, `active.json`, not synced).
 - **M11 Real builds** then lets phones use OneDrive sync (Expo Go can't do
   the Microsoft sign-in).
 - Checking UI: `npx expo export -p web` and screenshot it in a headless
