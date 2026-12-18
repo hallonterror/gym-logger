@@ -2,9 +2,10 @@ import { Redirect, router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { sessionVolume } from '@/domain/progression';
-import { pendingSets, setEntryWeight, tapSet } from '@/domain/session';
+import { pendingSets, setEntryWeight, tapSetAndRest } from '@/domain/session';
 import { SetResult } from '@/domain/types';
 import { formatWeight, toGrams } from '@/domain/units';
+import { RestBar } from '@/rest/RestBar';
 import { useStore } from '@/store/StoreProvider';
 import { Button } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
@@ -81,6 +82,7 @@ export default function ActiveSession() {
       back
       footer={
         <View>
+          <RestBar />
           <Text style={styles.volume}>
             Lifted so far: {formatWeight(sessionVolume(active), unit)}
           </Text>
@@ -96,6 +98,10 @@ export default function ActiveSession() {
           const exercise = exercises.get(entry.exerciseId);
           const name = exercise?.name ?? 'Deleted exercise';
           const step = exercise?.increment || toGrams(unit === 'kg' ? 2.5 : 5, unit);
+          const restSeconds =
+            workout?.exercises.find((x) => x.exerciseId === entry.exerciseId)?.restSeconds ??
+            exercise?.restSeconds ??
+            0;
           return (
             <View key={entry.exerciseId} style={styles.card}>
               <View style={styles.header}>
@@ -124,7 +130,9 @@ export default function ActiveSession() {
                     key={i}
                     set={set}
                     label={`${name} set ${i + 1}`}
-                    onPress={() => setActive(tapSet(active, entry.exerciseId, i))}
+                    onPress={() =>
+                      setActive(tapSetAndRest(active, entry.exerciseId, i, restSeconds))
+                    }
                   />
                 ))}
               </View>

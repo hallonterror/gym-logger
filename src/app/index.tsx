@@ -8,6 +8,7 @@ import { live } from '@/domain/sync';
 import { Exercise, Session, Workout } from '@/domain/types';
 import { formatWeight, Unit } from '@/domain/units';
 import { rotation } from '@/store/reducer';
+import { RestBar } from '@/rest/RestBar';
 import { useStore } from '@/store/StoreProvider';
 import { Button } from '@/ui/components';
 import { IconButton } from '@/ui/IconButton';
@@ -91,6 +92,9 @@ export default function Home() {
             <Text style={styles.nextLabel}>IN PROGRESS</Text>
             <Text style={styles.nextName}>{activeWorkout?.name ?? 'Workout'}</Text>
             <Text style={styles.nextMeta}>{pendingSets(active)} sets left</Text>
+            <View style={{ marginTop: space.m }}>
+              <RestBar />
+            </View>
             <Pressable style={styles.startButton} onPress={() => router.push('/session')}>
               <Text style={styles.startText}>Continue</Text>
             </Pressable>
