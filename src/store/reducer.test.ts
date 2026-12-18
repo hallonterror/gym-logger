@@ -47,3 +47,16 @@ describe('reducer', () => {
     expect(s.settings).toEqual({ unit: 'lb', updatedAt: at });
   });
 });
+
+describe('mergeRemote', () => {
+  it('merges a remote copy and returns the same object when nothing changes', () => {
+    const local = { ...EMPTY_STATE, exercises: [squat] };
+    expect(reducer(local, { type: 'mergeRemote', state: local })).toBe(local);
+    const bench = { ...squat, id: 'bench' };
+    const merged = reducer(local, {
+      type: 'mergeRemote',
+      state: { ...EMPTY_STATE, exercises: [bench] },
+    });
+    expect(merged.exercises.map((e) => e.id)).toEqual(['squat', 'bench']);
+  });
+});

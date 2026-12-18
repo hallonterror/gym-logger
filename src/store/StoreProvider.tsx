@@ -1,6 +1,7 @@
 import {
   createContext,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useReducer,
@@ -9,15 +10,17 @@ import {
 } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { AppState, EMPTY_STATE } from '@/domain/storage';
+import { AppState, EMPTY_STATE, mergeSessions, serializeSessions } from '@/domain/storage';
 import { Session } from '@/domain/types';
-import { load, saveState } from './files';
+import { load, saveSessions, saveState } from './files';
 import { Action, reducer } from './reducer';
 
 interface Store {
   state: AppState;
   sessions: Session[];
   dispatch: (action: Action) => void;
+  /** Merge sessions from another device (via sync). */
+  mergeRemoteSessions: (sessions: readonly Session[]) => void;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -43,6 +46,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loaded.current) saveState(state);
   }, [state]);
+  useEffect(() => {
+    if (loaded.current) saveSessions(sessions);
+  }, [sessions]);
+
+  // Stable identity, so the sync loop doesn't restart on every render.
+  const mergeRemoteSessions = useCallback((remote: readonly Session[]) => {
+    setSessions((current) => {
+      const merged = mergeSessions(current, remote);
+      return serializeSessions(merged) === serializeSessions(current) ? current : merged;
+    });
+  }, []);
 
   if (status === 'loading') {
     return (
@@ -60,7 +74,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <StoreContext.Provider value={{ state, sessions, dispatch }}>{children}</StoreContext.Provider>
+    <StoreContext.Provider value={{ state, sessions, dispatch, mergeRemoteSessions }}>
+      {children}
+    </StoreContext.Provider>
   );
 }
 
