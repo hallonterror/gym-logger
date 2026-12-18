@@ -11,6 +11,12 @@ const KEEP_AWAKE_TAG = 'workout';
 const CHANNEL = 'rest-timer';
 /** Don't ding for a rest that ran out longer ago than this (e.g. app was closed). */
 const LATE_LIMIT_MS = 5000;
+/**
+ * assets/rest-alarm.m4a is this many seconds of silence followed by the chimes.
+ * When the phone locks, it is started at (SILENCE − seconds left), so the chimes
+ * play exactly when the rest is over, even though the app's code is paused.
+ */
+const BACKGROUND_SILENCE_S = 480;
 
 const notificationsSupported = Platform.OS !== 'web';
 
@@ -76,6 +82,8 @@ export function RestAlarm() {
   const { active, state } = useStore();
   const keepScreenOn = state.settings.keepScreenOn;
   const player = useAudioPlayer(require('../../assets/ding.wav'));
+  const backgroundPlayer = useAudioPlayer(require('../../assets/rest-alarm.m4a'));
+  const backgroundPlaying = useRef(false);
   const rest = active?.rest;
   const latestRest = useRef(rest);
   latestRest.current = rest;
@@ -130,15 +138,60 @@ export function RestAlarm() {
     return () => clearTimeout(timer);
   }, [rest, player]);
 
-  // In the background, timers don't run: hand the alarm to a notification.
+  // When the phone locks, the app's timers stop. Two things take over:
+  // background audio that ends in the chimes, and a notification as a fallback.
   useEffect(() => {
+    async function startBackgroundAlarm(secondsLeft: number) {
+      if (backgroundPlaying.current || secondsLeft <= 0 || secondsLeft > BACKGROUND_SILENCE_S) {
+        return;
+      }
+      backgroundPlaying.current = true;
+      try {
+        // Mix rather than duck: ducking would lower the music for the whole silence.
+        await setAudioModeAsync({
+          playsInSilentMode: true,
+          shouldPlayInBackground: true,
+          interruptionMode: 'mixWithOthers',
+          interruptionModeAndroid: 'duckOthers',
+        });
+        await backgroundPlayer.seekTo(BACKGROUND_SILENCE_S - secondsLeft);
+        backgroundPlayer.play();
+      } catch {
+        backgroundPlaying.current = false;
+      }
+    }
+
+    function stopBackgroundAlarm() {
+      if (!backgroundPlaying.current) return;
+      backgroundPlaying.current = false;
+      try {
+        backgroundPlayer.pause();
+      } catch {
+        // Already stopped.
+      }
+      setAudioModeAsync({
+        playsInSilentMode: true,
+        shouldPlayInBackground: false,
+        interruptionMode: 'duckOthers',
+        interruptionModeAndroid: 'duckOthers',
+      }).catch(() => {});
+    }
+
     const sub = AppState.addEventListener('change', (state) => {
       const current = latestRest.current;
-      if (state === 'background' && current) scheduleRestOver(restRemaining(current));
-      if (state === 'active') cancelScheduled();
+      // iOS goes 'inactive' first when locking; start then, while we still may.
+      if ((state === 'inactive' || state === 'background') && current) {
+        const left = restRemaining(current);
+        startBackgroundAlarm(left);
+        if (state === 'background') scheduleRestOver(left);
+      }
+      if (state === 'active') {
+        stopBackgroundAlarm();
+        cancelScheduled();
+      }
     });
     return () => sub.remove();
-  }, []);
+  }, [backgroundPlayer]);
 
   return null;
 }
