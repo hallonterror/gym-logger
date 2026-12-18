@@ -126,8 +126,9 @@ Every milestone ends in something that runs on the phone.
 - **M11 Real builds** is next (moved up): the user's routine is phone locked
   in a pocket with music in headphones, which needs the real app.
   - Android: `eas build -p android --profile preview` → APK to install.
-  - iPhone: needs either the Apple Developer Program (EAS) or Xcode with a
-    free Apple ID (`npx expo run:ios --device`, re-sign every 7 days).
+  - iPhone: deferred. Free Apple ID via Xcode first
+    (`npx expo run:ios --device --configuration Release`, reinstall every
+    7 days); the Apple Developer Program if it sticks.
   - Check on both phones: Microsoft sign-in (`gymlogger://auth`), the locked-
     phone chimes (`assets/rest-alarm.m4a`, background audio) and the
     notification fallback.
