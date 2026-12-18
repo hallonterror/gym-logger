@@ -100,3 +100,30 @@ describe('workouts', () => {
     expect(s.workouts.find((x) => x.id === 'B')!.updatedAt).toBe(at);
   });
 });
+
+describe('applyProgression', () => {
+  it('raises only fully successful exercises and stamps only them', () => {
+    const bench = { ...squat, id: 'bench' };
+    const state = { ...EMPTY_STATE, exercises: [squat, bench] };
+    const session = {
+      id: 's',
+      workoutId: 'A',
+      startedAt: at,
+      finishedAt: at,
+      entries: [
+        { exerciseId: 'squat', weight: squat.weight, sets: [{ state: 'done' as const, reps: 5 }] },
+        {
+          exerciseId: 'bench',
+          weight: bench.weight,
+          sets: [{ state: 'failed' as const, reps: 5 }],
+        },
+      ],
+    };
+    const next = reducer(state, { type: 'applyProgression', session, at });
+    expect(next.exercises[0]).toMatchObject({
+      weight: squat.weight + squat.increment,
+      updatedAt: at,
+    });
+    expect(next.exercises[1]).toBe(bench);
+  });
+});

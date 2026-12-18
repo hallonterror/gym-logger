@@ -1,6 +1,7 @@
 import { AppState, serializeState, Settings } from '@/domain/storage';
 import { live, mergeState } from '@/domain/sync';
-import { Exercise, Id, Workout } from '@/domain/types';
+import { applyProgression } from '@/domain/progression';
+import { Exercise, Id, Session, Workout } from '@/domain/types';
 
 type Change =
   | { type: 'saveExercise'; exercise: Exercise }
@@ -9,6 +10,8 @@ type Change =
   | { type: 'deleteWorkout'; id: Id }
   /** Move a workout one step earlier (-1) or later (+1) in the rotation. */
   | { type: 'moveWorkout'; id: Id; by: -1 | 1 }
+  /** A finished session: raise the weight of exercises where every set succeeded. */
+  | { type: 'applyProgression'; session: Session }
   | { type: 'updateSettings'; settings: Partial<Omit<Settings, 'updatedAt'>> };
 
 /** `at` is the change time (ISO); it defaults to now and is set explicitly in tests. */
@@ -83,6 +86,16 @@ export function reducer(state: AppState, action: Action): AppState {
             ? w
             : { ...w, position, updatedAt: at };
         }),
+      };
+    }
+    case 'applyProgression': {
+      const progressed = applyProgression(state.exercises, action.session);
+      return {
+        ...state,
+        // Only exercises whose weight changed get a new timestamp (and sync).
+        exercises: state.exercises.map((e, i) =>
+          progressed[i].weight === e.weight ? e : { ...progressed[i], updatedAt: at },
+        ),
       };
     }
     case 'updateSettings':
