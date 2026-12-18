@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { nextWorkout } from '@/domain/schedule';
+import { entryVolume, isEntrySuccessful, sessionVolume } from '@/domain/progression';
+import { finishedNewestFirst, nextWorkout } from '@/domain/schedule';
+import { pendingSets, startSession } from '@/domain/session';
 import { live } from '@/domain/sync';
-import { Exercise, Workout } from '@/domain/types';
+import { Exercise, Session, Workout } from '@/domain/types';
 import { formatWeight, Unit } from '@/domain/units';
 import { rotation } from '@/store/reducer';
 import { useStore } from '@/store/StoreProvider';
@@ -22,12 +24,60 @@ function summary(workout: Workout, exercises: Map<string, Exercise>, unit: Unit)
     .join(' · ');
 }
 
+function day(iso: string): string {
+  const date = new Date(iso);
+  const days = Math.floor((Date.now() - date.getTime()) / 86_400_000);
+  if (days === 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 7) return `${days} days ago`;
+  return date.toLocaleDateString();
+}
+
+function LastWorkout({
+  session,
+  workouts,
+  exercises,
+  unit,
+}: {
+  session: Session;
+  workouts: Map<string, Workout>;
+  exercises: Map<string, Exercise>;
+  unit: Unit;
+}) {
+  const raised = session.entries.filter((e) => isEntrySuccessful(e) && entryVolume(e) > 0);
+  return (
+    <View style={styles.card}>
+      <Text style={styles.section}>LAST WORKOUT</Text>
+      <Text style={styles.name}>
+        {workouts.get(session.workoutId)?.name ?? 'Workout'} · {day(session.startedAt)}
+      </Text>
+      <Text style={styles.meta}>Lifted {formatWeight(sessionVolume(session), unit)}</Text>
+      {raised.map((e) => {
+        const exercise = exercises.get(e.exerciseId);
+        return exercise ? (
+          <Text key={e.exerciseId} style={styles.raised}>
+            ↑ {exercise.name}: {formatWeight(e.weight, unit)} →{' '}
+            {formatWeight(e.weight + exercise.increment, unit)}
+          </Text>
+        ) : null;
+      })}
+    </View>
+  );
+}
+
 export default function Home() {
-  const { state, sessions, dispatch } = useStore();
+  const { state, sessions, dispatch, active, setActive } = useStore();
   const { unit } = state.settings;
   const workouts = rotation(state);
   const exercises = new Map(live(state.exercises).map((e) => [e.id, e]));
   const next = nextWorkout(workouts, sessions);
+  const last = finishedNewestFirst(sessions)[0];
+  const activeWorkout = active && state.workouts.find((w) => w.id === active.workoutId);
+
+  function start(workout: Workout) {
+    setActive(startSession(workout, [...exercises.values()]));
+    router.push('/session');
+  }
 
   return (
     <Screen
@@ -36,19 +86,44 @@ export default function Home() {
       footer={<Button title="New workout" onPress={() => router.push('/workout/new')} />}
     >
       <ScrollView contentContainerStyle={styles.content}>
-        {next ? (
+        {active ? (
+          <View style={[styles.card, styles.next]}>
+            <Text style={styles.nextLabel}>IN PROGRESS</Text>
+            <Text style={styles.nextName}>{activeWorkout?.name ?? 'Workout'}</Text>
+            <Text style={styles.nextMeta}>{pendingSets(active)} sets left</Text>
+            <Pressable style={styles.startButton} onPress={() => router.push('/session')}>
+              <Text style={styles.startText}>Continue</Text>
+            </Pressable>
+          </View>
+        ) : next ? (
           <View style={[styles.card, styles.next]}>
             <Text style={styles.nextLabel}>NEXT UP</Text>
             <Text style={styles.nextName}>{next.name}</Text>
             <Text style={styles.nextMeta}>
               {summary(next, exercises, unit) || 'No exercises yet'}
             </Text>
+            <Pressable
+              accessibilityRole="button"
+              style={styles.startButton}
+              onPress={() => start(next)}
+            >
+              <Text style={styles.startText}>Start {next.name}</Text>
+            </Pressable>
           </View>
         ) : (
           <Text style={styles.empty}>
             Create a workout, like “A” with Squat, Bench press and Row, to get started.
           </Text>
         )}
+
+        {last ? (
+          <LastWorkout
+            session={last}
+            workouts={new Map(state.workouts.map((w) => [w.id, w]))}
+            exercises={exercises}
+            unit={unit}
+          />
+        ) : null}
 
         {workouts.length > 0 ? <Text style={styles.section}>Rotation</Text> : null}
         {workouts.map((w, i) => (
@@ -65,6 +140,9 @@ export default function Home() {
                 {summary(w, exercises, unit) || 'No exercises yet'}
               </Text>
             </Pressable>
+            {!active ? (
+              <IconButton glyph="▶" label={`Start ${w.name}`} onPress={() => start(w)} />
+            ) : null}
             <IconButton
               glyph="▲"
               label={`Move ${w.name} earlier`}
@@ -105,4 +183,13 @@ const styles = StyleSheet.create({
   name: { fontSize: 17, fontWeight: '600', color: colors.text },
   badge: { fontSize: 13, color: colors.accent, fontWeight: '600' },
   meta: { color: colors.muted, marginTop: 2 },
+  raised: { color: colors.success, marginTop: 2 },
+  startButton: {
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    paddingVertical: space.m,
+    alignItems: 'center',
+    marginTop: space.m,
+  },
+  startText: { color: colors.accent, fontSize: 17, fontWeight: '700' },
 });
