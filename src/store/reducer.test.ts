@@ -1,8 +1,9 @@
 import { squat } from '@/domain/fixtures';
-import { EMPTY_STATE } from '@/domain/storage';
+import { AppState, EMPTY_STATE } from '@/domain/storage';
+import { Workout } from '@/domain/types';
 import { EPOCH, live } from '@/domain/sync';
 import { kg } from '@/domain/weight';
-import { reducer } from './reducer';
+import { reducer, rotation } from './reducer';
 
 const at = '2026-12-17T20:00:00.000Z';
 
@@ -58,5 +59,44 @@ describe('mergeRemote', () => {
       state: { ...EMPTY_STATE, exercises: [bench] },
     });
     expect(merged.exercises.map((e) => e.id)).toEqual(['squat', 'bench']);
+  });
+});
+
+describe('workouts', () => {
+  const w = (id: string, position: number): Workout => ({
+    id,
+    name: id,
+    position,
+    exercises: [],
+    updatedAt: EPOCH,
+  });
+  const base = { ...EMPTY_STATE, workouts: [w('A', 0), w('B', 1), w('C', 2)] };
+  const order = (s: AppState) => rotation(s).map((x) => x.id);
+
+  it('saves and deletes workouts', () => {
+    let s = reducer(EMPTY_STATE, { type: 'saveWorkout', workout: w('A', 0), at });
+    expect(s.workouts[0].updatedAt).toBe(at);
+    s = reducer(s, { type: 'deleteWorkout', id: 'A', at });
+    expect(rotation(s)).toEqual([]);
+  });
+
+  it('moves workouts within the rotation', () => {
+    expect(order(reducer(base, { type: 'moveWorkout', id: 'C', by: -1, at }))).toEqual([
+      'A',
+      'C',
+      'B',
+    ]);
+    expect(order(reducer(base, { type: 'moveWorkout', id: 'A', by: 1, at }))).toEqual([
+      'B',
+      'A',
+      'C',
+    ]);
+  });
+
+  it('ignores moves past either end and stamps only moved workouts', () => {
+    expect(reducer(base, { type: 'moveWorkout', id: 'A', by: -1, at })).toBe(base);
+    const s = reducer(base, { type: 'moveWorkout', id: 'B', by: 1, at });
+    expect(s.workouts.find((x) => x.id === 'A')!.updatedAt).toBe(EPOCH);
+    expect(s.workouts.find((x) => x.id === 'B')!.updatedAt).toBe(at);
   });
 });

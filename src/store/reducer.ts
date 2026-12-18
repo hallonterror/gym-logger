@@ -1,10 +1,14 @@
 import { AppState, serializeState, Settings } from '@/domain/storage';
-import { mergeState } from '@/domain/sync';
-import { Exercise, Id } from '@/domain/types';
+import { live, mergeState } from '@/domain/sync';
+import { Exercise, Id, Workout } from '@/domain/types';
 
 type Change =
   | { type: 'saveExercise'; exercise: Exercise }
   | { type: 'deleteExercise'; id: Id }
+  | { type: 'saveWorkout'; workout: Workout }
+  | { type: 'deleteWorkout'; id: Id }
+  /** Move a workout one step earlier (-1) or later (+1) in the rotation. */
+  | { type: 'moveWorkout'; id: Id; by: -1 | 1 }
   | { type: 'updateSettings'; settings: Partial<Omit<Settings, 'updatedAt'>> };
 
 /** `at` is the change time (ISO); it defaults to now and is set explicitly in tests. */
@@ -48,7 +52,47 @@ export function reducer(state: AppState, action: Action): AppState {
             : w,
         ),
       };
+    case 'saveWorkout': {
+      const workout = { ...action.workout, updatedAt: at };
+      const exists = state.workouts.some((w) => w.id === workout.id);
+      const workouts = exists
+        ? state.workouts.map((w) => (w.id === workout.id ? workout : w))
+        : [...state.workouts, workout];
+      return { ...state, workouts };
+    }
+    case 'deleteWorkout':
+      return {
+        ...state,
+        workouts: state.workouts.map((w) =>
+          w.id === action.id ? { ...w, deletedAt: at, updatedAt: at } : w,
+        ),
+      };
+    case 'moveWorkout': {
+      const ordered = rotation(state);
+      const i = ordered.findIndex((w) => w.id === action.id);
+      const j = i + action.by;
+      if (i < 0 || j < 0 || j >= ordered.length) return state;
+      [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+      // Renumber the whole rotation so positions stay 0..n-1 after merges.
+      const positions = new Map(ordered.map((w, index) => [w.id, index]));
+      return {
+        ...state,
+        workouts: state.workouts.map((w) => {
+          const position = positions.get(w.id);
+          return position === undefined || position === w.position
+            ? w
+            : { ...w, position, updatedAt: at };
+        }),
+      };
+    }
     case 'updateSettings':
       return { ...state, settings: { ...state.settings, ...action.settings, updatedAt: at } };
   }
+}
+
+/** Live workouts in rotation order. */
+export function rotation(state: AppState): Workout[] {
+  return live(state.workouts).sort(
+    (a, b) => a.position - b.position || a.name.localeCompare(b.name),
+  );
 }
