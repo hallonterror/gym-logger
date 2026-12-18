@@ -1,15 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import {
-  Alert,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { newWorkout, workoutEntry } from '@/domain/defaults';
 import { live } from '@/domain/sync';
@@ -19,6 +10,7 @@ import { rotation } from '@/store/reducer';
 import { useStore } from '@/store/StoreProvider';
 import { Button, Field, KEYBOARD_DONE_ID, KeyboardDoneBar } from '@/ui/components';
 import { IconButton } from '@/ui/IconButton';
+import { confirm } from '@/ui/confirm';
 import { Screen } from '@/ui/Screen';
 import { colors, space } from '@/ui/theme';
 
@@ -110,18 +102,16 @@ export default function EditWorkout() {
     router.back();
   }
 
-  function remove() {
-    Alert.alert(`Delete ${original.name}?`, 'Logged sessions of this workout are kept.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          dispatch({ type: 'deleteWorkout', id: original.id });
-          router.back();
-        },
-      },
-    ]);
+  async function remove() {
+    const ok = await confirm(
+      `Delete ${original.name}?`,
+      'Logged sessions of this workout are kept.',
+      'Delete',
+      true,
+    );
+    if (!ok) return;
+    dispatch({ type: 'deleteWorkout', id: original.id });
+    router.back();
   }
 
   return (

@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, ScrollView, Text } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 
 import { newExercise } from '@/domain/defaults';
 import { Equipment } from '@/domain/types';
 import { formatWeight, parseWeight } from '@/domain/units';
 import { useStore } from '@/store/StoreProvider';
 import { Button, Field, KeyboardDoneBar, Row, Segmented } from '@/ui/components';
+import { confirm } from '@/ui/confirm';
 import { Screen } from '@/ui/Screen';
 import { colors, space } from '@/ui/theme';
 
@@ -82,22 +83,16 @@ export default function EditExercise() {
     router.back();
   }
 
-  function remove() {
-    Alert.alert(
+  async function remove() {
+    const ok = await confirm(
       `Delete ${original.name}?`,
       'It is also removed from every workout. Logged sessions are kept.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => {
-            dispatch({ type: 'deleteExercise', id: original.id });
-            router.back();
-          },
-        },
-      ],
+      'Delete',
+      true,
     );
+    if (!ok) return;
+    dispatch({ type: 'deleteExercise', id: original.id });
+    router.back();
   }
 
   const weightLabel =
