@@ -13,7 +13,7 @@ import {
 
 import { colors, space } from './theme';
 
-const KEYBOARD_DONE_ID = 'keyboard-done';
+export const KEYBOARD_DONE_ID = 'keyboard-done';
 
 /**
  * iOS number pads have no return key. Render this once per screen that has
