@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Unit } from '@/domain/units';
 import { useStore } from '@/store/StoreProvider';
@@ -99,6 +99,20 @@ export default function Settings() {
           Weights are stored exactly and only shown in the chosen unit, so switching back and forth
           loses nothing.
         </Text>
+        <View style={styles.switchRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.heading}>Keep screen on during workouts</Text>
+            <Text style={styles.muted}>
+              Off: the phone locks as usual and a notification tells you when rest is over.
+            </Text>
+          </View>
+          <Switch
+            value={state.settings.keepScreenOn}
+            onValueChange={(keepScreenOn) =>
+              dispatch({ type: 'updateSettings', settings: { keepScreenOn } })
+            }
+          />
+        </View>
         <OneDriveSection />
       </ScrollView>
     </Screen>
@@ -117,4 +131,13 @@ const styles = StyleSheet.create({
   muted: { color: colors.muted },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginBottom: space.s },
   error: { color: colors.danger, marginTop: space.s },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.m,
+    marginTop: space.xl,
+    backgroundColor: colors.card,
+    borderRadius: 10,
+    padding: space.l,
+  },
 });

@@ -45,7 +45,7 @@ describe('reducer', () => {
 
   it('merges settings and stamps them', () => {
     const s = reducer(EMPTY_STATE, { type: 'updateSettings', settings: { unit: 'lb' }, at });
-    expect(s.settings).toEqual({ unit: 'lb', updatedAt: at });
+    expect(s.settings).toEqual({ unit: 'lb', keepScreenOn: false, updatedAt: at });
   });
 });
 

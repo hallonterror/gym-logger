@@ -69,21 +69,31 @@ async function cancelScheduled() {
 
 /**
  * Lives at the app root so it works on every screen while a workout is in
- * progress: keeps the screen on, buzzes and dings when a rest is over, and
+ * progress: optionally keeps the screen on, buzzes and dings when a rest is over, and
  * leaves a notification for that moment if the app is in the background.
  */
 export function RestAlarm() {
-  const { active } = useStore();
+  const { active, state } = useStore();
+  const keepScreenOn = state.settings.keepScreenOn;
   const player = useAudioPlayer(require('../../assets/ding.wav'));
   const rest = active?.rest;
   const latestRest = useRef(rest);
   latestRest.current = rest;
   const inWorkout = !!active;
 
-  // Keep the screen on and set up sound/notifications while a workout is in progress.
+  // Optionally keep the screen on during a workout (off by default: a phone in a
+  // pocket with the screen on gets accidental taps).
+  useEffect(() => {
+    if (!inWorkout || !keepScreenOn) return;
+    activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {});
+    return () => {
+      deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => {});
+    };
+  }, [inWorkout, keepScreenOn]);
+
+  // Set up sound and notifications while a workout is in progress.
   useEffect(() => {
     if (!inWorkout) return;
-    activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {});
     // Ding even with the ringer off, and over music: the music dips briefly
     // ("ducks") instead of being paused.
     setAudioModeAsync({
@@ -93,7 +103,6 @@ export function RestAlarm() {
     }).catch(() => {});
     prepareNotifications();
     return () => {
-      deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => {});
       cancelScheduled();
     };
   }, [inWorkout]);

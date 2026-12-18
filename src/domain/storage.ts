@@ -6,6 +6,8 @@ export const FORMAT_VERSION = 1;
 
 export interface Settings {
   unit: Unit;
+  /** Keep the screen on during a workout. */
+  keepScreenOn: boolean;
   /** ISO timestamp of the last settings change, for merging. */
   updatedAt: string;
 }
@@ -17,7 +19,7 @@ export interface AppState {
 }
 
 export const EMPTY_STATE: AppState = {
-  settings: { unit: 'kg', updatedAt: '1970-01-01T00:00:00.000Z' },
+  settings: { unit: 'kg', keepScreenOn: false, updatedAt: '1970-01-01T00:00:00.000Z' },
   exercises: [],
   workouts: [],
 };
