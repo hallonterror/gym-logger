@@ -115,6 +115,8 @@ export function RestAlarm() {
     const timer = setTimeout(
       () => {
         if (AppState.currentState !== 'active') return; // the notification covers it
+        // Timers are paused while the phone is locked and fire on unlock: too late to be useful.
+        if (Date.now() - new Date(rest.endsAt).getTime() > LATE_LIMIT_MS) return;
         Vibration.vibrate(Platform.OS === 'android' ? [0, 400, 200, 400] : 400);
         try {
           player.seekTo(0);
