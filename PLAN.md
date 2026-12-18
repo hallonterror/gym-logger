@@ -77,7 +77,7 @@ Every milestone ends in something that runs on the phone.
 - [x] **M2 Storage + exercises**: JSON/JSONL file store with a format
       version; list, create and edit exercises (name, weight, increment, note);
       kg/lb setting.
-- [ ] **M3 Workouts**: create a workout from exercises with sets × reps; reorder;
+- [x] **M3 Workouts**: create a workout from exercises with sets × reps; reorder;
       set the rotation.
 - [ ] **M4 Live session**: start the next workout, check off sets
       (done/failed), finish → saved to the log, progression applied.
@@ -93,8 +93,9 @@ Every milestone ends in something that runs on the phone.
       offline_access) in Settings; sync engine as described above. Testable on
       the web preview first; phones need a development build.
       - [x] Mergeable state (timestamps, tombstones, merge rules)
-      - [ ] App registration (user, in Entra admin center) → client id
-      - [ ] Sign-in + token storage, Graph client, sync engine, status in Settings
+      - [x] App registration (user, in Entra admin center) → client id
+      - [x] Sign-in + token storage, Graph client, sync engine, status in Settings
+      - [ ] Verify on phones once there is a real build (M11)
 - [ ] **M11 Real builds**: development/standalone build for Android (APK) and
       iPhone, so the app runs without Expo Go.
 - [ ] **M12 Polish**: settings (plate inventory, deload rule, default rest),
@@ -121,8 +122,9 @@ Every milestone ends in something that runs on the phone.
 
 ## Next steps
 
-- **M10 OneDrive sync** is in progress (waiting for the app's client id).
-- **M3 Workouts**: `Workout` exists in `src/domain/types.ts` and the
+- **M4 Live session** is next: start the suggested (or any) workout, tick
+  off sets, finish → append to sessions.jsonl and apply progression.
+- Done before: `Workout` exists in `src/domain/types.ts` and the
   rotation logic in `src/domain/schedule.ts`; add reducer actions
   (`saveWorkout`, `deleteWorkout`, reorder), a workout list/editor under
   `src/app/`, and on the home screen show the suggested next workout with a way
