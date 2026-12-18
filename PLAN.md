@@ -82,7 +82,7 @@ Every milestone ends in something that runs on the phone.
       set the rotation.
 - [x] **M4 Live session**: start the next workout, check off sets
       (done/failed), finish → saved to the log, progression applied.
-- [ ] **M5 Rest timer**: starts on set completion, countdown, keep-awake,
+- [x] **M5 Rest timer**: starts on set completion, countdown, keep-awake,
       vibrate + ding at zero, notification if the app is in the background.
 - [ ] **M6 Log**: list of past sessions with the last one highlighted and the
       next one clear; total volume per session and overall.
@@ -123,10 +123,11 @@ Every milestone ends in something that runs on the phone.
 
 ## Next steps
 
-- **M5 Rest timer** is next: start a countdown when a set is marked done
-  (exercise `restSeconds`), keep the screen awake during a session, vibrate
-  and ding at zero, and notify if the app is in the background. The workout
-  in progress lives in `active` (StoreProvider, `active.json`, not synced).
+- **M6 Log** is next: a list of past sessions (newest first) with date,
+  workout, volume and per-exercise results; mark the last one and show
+  what's next; total volume over time as the global progress figure.
+- M5 (rest timer) needs checking on real phones: background notification,
+  vibration, ding over music (`interruptionMode: 'duckOthers'`).
 - **M11 Real builds** then lets phones use OneDrive sync (Expo Go can't do
   the Microsoft sign-in).
 - Checking UI: `npx expo export -p web` and screenshot it in a headless
