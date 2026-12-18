@@ -12,6 +12,7 @@ import type { Loaded } from './files';
 
 const STATE_KEY = 'gym-logger/state.json';
 const SESSIONS_KEY = 'gym-logger/sessions.jsonl';
+const ACTIVE_KEY = 'gym-logger/active.json';
 
 function read(key: string): string | null {
   try {
@@ -35,7 +36,13 @@ export async function load(): Promise<Loaded> {
   const { sessions, badLines } = sessionsText
     ? parseSessions(sessionsText)
     : { sessions: [], badLines: [] };
-  return { state: stateText ? parseState(stateText) : EMPTY_STATE, sessions, badLines };
+  const activeText = read(ACTIVE_KEY);
+  return {
+    state: stateText ? parseState(stateText) : EMPTY_STATE,
+    sessions,
+    badLines,
+    active: activeText ? (JSON.parse(activeText) as Session) : null,
+  };
 }
 
 export function saveState(state: AppState) {
@@ -44,4 +51,15 @@ export function saveState(state: AppState) {
 
 export function saveSessions(sessions: readonly Session[]) {
   write(SESSIONS_KEY, serializeSessions(sessions));
+}
+
+export function saveActive(session: Session | null) {
+  if (session) write(ACTIVE_KEY, JSON.stringify(session));
+  else {
+    try {
+      globalThis.localStorage?.removeItem(ACTIVE_KEY);
+    } catch {
+      // Ignore, as for writes.
+    }
+  }
 }
