@@ -134,6 +134,10 @@ Every milestone ends in something that runs on the phone.
     notification fallback.
 - Then **M6 Log**: past sessions newest first with date, workout, volume and
   per-exercise results; total volume over time as the progress figure.
+- Findings from the first Android build: sign-in works (redirect route
+  added); locked + headphones played the chimes over the music, now handed
+  over to a ducked ding while the track keeps the app alive. Silent mode
+  without headphones only vibrates, as wanted.
 - Findings from Expo Go testing: unlocked, the ding ducks music (was too
   short, now ~2.6 s); locked iPhone only buzzed (ringer off); locked
   Android did nothing until unlock. Keep-screen-on is now a setting, off by
