@@ -123,13 +123,20 @@ Every milestone ends in something that runs on the phone.
 
 ## Next steps
 
-- **M6 Log** is next: a list of past sessions (newest first) with date,
-  workout, volume and per-exercise results; mark the last one and show
-  what's next; total volume over time as the global progress figure.
-- M5 (rest timer) needs checking on real phones: background notification,
-  vibration, ding over music (`interruptionMode: 'duckOthers'`).
-- **M11 Real builds** then lets phones use OneDrive sync (Expo Go can't do
-  the Microsoft sign-in).
+- **M11 Real builds** is next (moved up): the user's routine is phone locked
+  in a pocket with music in headphones, which needs the real app.
+  - Android: `eas build -p android --profile preview` → APK to install.
+  - iPhone: needs either the Apple Developer Program (EAS) or Xcode with a
+    free Apple ID (`npx expo run:ios --device`, re-sign every 7 days).
+  - Check on both phones: Microsoft sign-in (`gymlogger://auth`), the locked-
+    phone chimes (`assets/rest-alarm.m4a`, background audio) and the
+    notification fallback.
+- Then **M6 Log**: past sessions newest first with date, workout, volume and
+  per-exercise results; total volume over time as the progress figure.
+- Findings from Expo Go testing: unlocked, the ding ducks music (was too
+  short, now ~2.6 s); locked iPhone only buzzed (ringer off); locked
+  Android did nothing until unlock. Keep-screen-on is now a setting, off by
+  default.
 - Checking UI: `npx expo export -p web` and screenshot it in a headless
   browser; the web preview stores data in localStorage (`files.web.ts`).
   Avoid `<Link asChild>` around a Pressable with a style array: it crashes

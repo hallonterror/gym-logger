@@ -33,7 +33,10 @@ describe('mergeById', () => {
 
 describe('mergeState', () => {
   it('takes the newer settings and merges lists', () => {
-    const local = { ...EMPTY_STATE, settings: { unit: 'kg' as const, keepScreenOn: false, updatedAt: t(8) } };
+    const local = {
+      ...EMPTY_STATE,
+      settings: { unit: 'kg' as const, keepScreenOn: false, updatedAt: t(8) },
+    };
     const remote = {
       ...EMPTY_STATE,
       settings: { unit: 'lb' as const, keepScreenOn: false, updatedAt: t(9) },
