@@ -1,5 +1,5 @@
 import { newId } from './id';
-import { nextSetState } from './progression';
+import { nextSet } from './progression';
 import { Exercise, Id, Session, SetState, Workout } from './types';
 import { Grams } from './weight';
 
@@ -27,7 +27,7 @@ export function startSession(
   };
 }
 
-/** Taps set `setIndex` of exercise `exerciseId`: pending → done → failed → pending. */
+/** Taps set `setIndex` of exercise `exerciseId` (see nextSet). */
 export function tapSet(session: Session, exerciseId: Id, setIndex: number): Session {
   return {
     ...session,
@@ -36,9 +36,7 @@ export function tapSet(session: Session, exerciseId: Id, setIndex: number): Sess
         ? e
         : {
             ...e,
-            sets: e.sets.map((s, i) =>
-              i === setIndex ? { ...s, state: nextSetState(s.state) } : s,
-            ),
+            sets: e.sets.map((s, i) => (i === setIndex ? nextSet(s) : s)),
           },
     ),
   };

@@ -1,15 +1,23 @@
-import { Exercise, Session, SessionEntry, SetResult, SetState } from './types';
+import { Exercise, Session, SessionEntry, SetResult } from './types';
 import { Grams } from './weight';
 
-/** Tapping a set: pending → done → failed → pending. Success is the default. */
-export function nextSetState(state: SetState): SetState {
-  switch (state) {
+/**
+ * Tapping a set. The first tap marks it done with all reps. Each further tap
+ * marks it failed with one rep fewer, so the circle shows how many reps were
+ * actually done. Tapping past 0 puts it back to untouched.
+ */
+export function nextSet(set: SetResult): SetResult {
+  switch (set.state) {
     case 'pending':
-      return 'done';
+      return { state: 'done', reps: set.reps };
     case 'done':
-      return 'failed';
-    case 'failed':
-      return 'pending';
+      return { state: 'failed', reps: set.reps, repsDone: Math.max(0, set.reps - 1) };
+    case 'failed': {
+      const repsDone = (set.repsDone ?? set.reps) - 1;
+      return repsDone < 0
+        ? { state: 'pending', reps: set.reps }
+        : { state: 'failed', reps: set.reps, repsDone };
+    }
   }
 }
 
@@ -39,10 +47,10 @@ export function applyProgression(exercises: readonly Exercise[], session: Sessio
 
 const repsOf = (set: SetResult) => set.repsDone ?? set.reps;
 
-/** Σ weight × reps over completed sets (in gram-reps). */
+/** Σ weight × reps actually done (in gram-reps), including the reps of failed sets. */
 export function entryVolume(entry: SessionEntry): Grams {
   return entry.sets
-    .filter((s) => s.state === 'done')
+    .filter((s) => s.state !== 'pending')
     .reduce((sum, s) => sum + entry.weight * repsOf(s), 0);
 }
 

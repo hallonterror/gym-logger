@@ -63,9 +63,10 @@ the app works offline.
 
 ## Set interaction
 
-Tap a pending set → `done` (success is the default) and the rest timer starts.
-Tap a `done` set → `failed`. Tap a `failed` set → back to `pending`.
-Long-press opens editing (reps actually done, weight).
+Tap an untouched set → `done` with all reps (green); the rest timer starts.
+Each further tap → `failed` with one rep fewer (red, showing the reps actually
+done), down to 0. One more tap → back to untouched. Volume counts the reps
+actually done, including those of failed sets.
 
 ## Milestones
 

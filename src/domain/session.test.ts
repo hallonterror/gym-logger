@@ -31,12 +31,12 @@ describe('session', () => {
     expect(pendingSets(s)).toBe(5);
   });
 
-  it('cycles a single set when tapped', () => {
+  it('changes only the tapped set', () => {
     let s = startSession(workout, [squat, bench], now);
     s = tapSet(s, 'squat', 1);
     expect(s.entries[0].sets.map((x) => x.state)).toEqual(['pending', 'done', 'pending']);
     s = tapSet(s, 'squat', 1);
-    expect(s.entries[0].sets[1].state).toBe('failed');
+    expect(s.entries[0].sets[1]).toEqual({ state: 'failed', reps: 5, repsDone: 4 });
     expect(s.entries[1].sets.every((x) => x.state === 'pending')).toBe(true);
     expect(pendingSets(s)).toBe(4);
   });

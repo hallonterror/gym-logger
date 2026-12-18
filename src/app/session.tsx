@@ -30,12 +30,12 @@ function SetButton({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${label}: ${set.state}`}
+      accessibilityLabel={`${label}: ${set.state === 'failed' ? `failed, ${set.repsDone ?? 0} reps` : set.state}`}
       onPress={onPress}
       style={({ pressed }) => [styles.set, style, pressed && { opacity: 0.6 }]}
     >
       <Text style={[styles.setText, set.state !== 'pending' && { color: '#fff' }]}>
-        {set.state === 'failed' ? '✕' : set.reps}
+        {set.state === 'failed' ? (set.repsDone ?? 0) : set.reps}
       </Text>
     </Pressable>
   );
@@ -89,7 +89,9 @@ export default function ActiveSession() {
       }
     >
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.hint}>Tap a set when it’s done. Tap it again to mark it failed.</Text>
+        <Text style={styles.hint}>
+          Tap a set when it’s done. If you missed reps, keep tapping: each tap takes off one rep.
+        </Text>
         {active.entries.map((entry) => {
           const exercise = exercises.get(entry.exerciseId);
           const name = exercise?.name ?? 'Deleted exercise';

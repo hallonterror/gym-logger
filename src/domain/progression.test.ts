@@ -1,14 +1,28 @@
 import { session, squat } from './fixtures';
-import { applyProgression, entryVolume, nextSetState, sessionVolume } from './progression';
+import { applyProgression, entryVolume, nextSet, sessionVolume } from './progression';
 import { kg } from './weight';
 
 const at = '2026-12-01T10:00:00Z';
 
-describe('nextSetState', () => {
-  it('cycles pending → done → failed → pending', () => {
-    expect(nextSetState('pending')).toBe('done');
-    expect(nextSetState('done')).toBe('failed');
-    expect(nextSetState('failed')).toBe('pending');
+describe('nextSet', () => {
+  it('goes done with full reps, then fails one rep at a time, then back to untouched', () => {
+    let set = nextSet({ state: 'pending', reps: 3 });
+    expect(set).toEqual({ state: 'done', reps: 3 });
+    const seen = [];
+    for (let i = 0; i < 4; i++) {
+      set = nextSet(set);
+      seen.push(set.state === 'failed' ? set.repsDone : set.state);
+    }
+    expect(seen).toEqual([2, 1, 0, 'pending']);
+    expect(set).toEqual({ state: 'pending', reps: 3 });
+  });
+
+  it('handles single-rep sets', () => {
+    expect(nextSet({ state: 'done', reps: 1 })).toEqual({ state: 'failed', reps: 1, repsDone: 0 });
+    expect(nextSet({ state: 'failed', reps: 1, repsDone: 0 })).toEqual({
+      state: 'pending',
+      reps: 1,
+    });
   });
 });
 
@@ -42,9 +56,9 @@ describe('applyProgression', () => {
 });
 
 describe('volume', () => {
-  it('counts only completed sets, using reps done when recorded', () => {
-    const s = session('1', 'A', at, ['done', 'failed', 'done']);
-    s.entries[0].sets[2].repsDone = 3;
+  it('counts the reps actually done, including those of failed sets', () => {
+    const s = session('1', 'A', at, ['done', 'failed', 'pending']);
+    s.entries[0].sets[1].repsDone = 3;
     expect(entryVolume(s.entries[0])).toBe(kg(60) * 5 + kg(60) * 3);
     expect(sessionVolume(s)).toBe(kg(480));
   });
