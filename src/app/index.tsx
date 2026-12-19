@@ -80,6 +80,17 @@ export default function Home() {
   const last = finishedNewestFirst(sessions)[0];
   const activeWorkout = active && state.workouts.find((w) => w.id === active.workoutId);
 
+  async function discardActive() {
+    const ok = await confirm(
+      'Discard workout?',
+      'Nothing from this workout is logged and no weights change.',
+      'Discard',
+      true,
+      'Keep going',
+    );
+    if (ok) setActive(null);
+  }
+
   async function start(workout: Workout) {
     const list = [...exercises.values()];
     let session = startSession(workout, list);
@@ -117,9 +128,22 @@ export default function Home() {
             <View style={{ marginTop: space.m }}>
               <RestBar />
             </View>
-            <Pressable style={styles.startButton} onPress={() => router.push('/session')}>
-              <Text style={styles.startText}>Continue</Text>
-            </Pressable>
+            <View style={styles.activeButtons}>
+              <Pressable
+                accessibilityRole="button"
+                style={[styles.startButton, { flex: 2 }]}
+                onPress={() => router.push('/session')}
+              >
+                <Text style={styles.startText}>Continue</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                style={[styles.discardButton, { flex: 1 }]}
+                onPress={discardActive}
+              >
+                <Text style={styles.discardText}>Discard</Text>
+              </Pressable>
+            </View>
           </View>
         ) : next ? (
           <View style={[styles.card, styles.next]}>
@@ -224,5 +248,15 @@ const makeStyles = (colors: Palette) =>
       alignItems: 'center',
       marginTop: space.m,
     },
+    activeButtons: { flexDirection: 'row', gap: space.s },
+    discardButton: {
+      borderRadius: 8,
+      paddingVertical: space.m,
+      alignItems: 'center',
+      marginTop: space.m,
+      borderWidth: 1.5,
+      borderColor: colors.onAccent,
+    },
+    discardText: { color: colors.onAccent, fontSize: 17, fontWeight: '600' },
     startText: { color: colors.accent, fontSize: 17, fontWeight: '700' },
   });
