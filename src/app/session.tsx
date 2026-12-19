@@ -10,6 +10,7 @@ import { useStore } from '@/store/StoreProvider';
 import { Button } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { IconButton } from '@/ui/IconButton';
+import { PlateBar } from '@/ui/PlateBar';
 import { Screen } from '@/ui/Screen';
 import { colors, space } from '@/ui/theme';
 
@@ -124,6 +125,9 @@ export default function ActiveSession() {
                   }
                 />
               </View>
+              {exercise?.equipment === 'barbell' ? (
+                <PlateBar total={entry.weight} bar={exercise.barWeight} unit={unit} />
+              ) : null}
               <View style={styles.sets}>
                 {entry.sets.map((set, i) => (
                   <SetButton
