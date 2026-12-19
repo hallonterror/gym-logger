@@ -217,6 +217,10 @@ export default function Home() {
             {finishedNewestFirst(sessions).length} · {formatVolume(totalVolume(sessions), unit)} ›
           </Text>
         </Pressable>
+        <Pressable style={[styles.card, styles.row]} onPress={() => router.push('/progress')}>
+          <Text style={[styles.name, { flex: 1 }]}>Progress</Text>
+          <Text style={styles.meta}>›</Text>
+        </Pressable>
         <Pressable style={[styles.card, styles.row]} onPress={() => router.push('/exercises')}>
           <Text style={[styles.name, { flex: 1 }]}>Exercises</Text>
           <Text style={styles.meta}>{exercises.size} ›</Text>
