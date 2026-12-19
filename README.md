@@ -97,3 +97,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/)
 (checked by a hook). `cz bump` sets the version and writes
 [CHANGELOG.md](CHANGELOG.md) in [Keep a Changelog](https://keepachangelog.com/)
 format. The roadmap is in [PLAN.md](PLAN.md).
+
+## License
+
+[MIT](LICENSE)
