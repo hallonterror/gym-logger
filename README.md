@@ -6,10 +6,10 @@ A small, offline-first workout logger for Android and iPhone. Plan workouts,
 tick off sets at the gym, and let the weights go up by themselves.
 
 <p>
-  <img src="docs/screenshots/home.png" width="200" alt="Home: next workout, last workout and the rotation (Sand theme)">
+  <img src="docs/screenshots/home.png" width="200" alt="Home: next workout, last workout and the rotation">
   <img src="docs/screenshots/workout.png" width="200" alt="A workout: plates per side, sets and the rest timer">
-  <img src="docs/screenshots/progress.png" width="200" alt="Progress: volume per month and every exercise's trend (Dark theme)">
-  <img src="docs/screenshots/exercise.png" width="200" alt="An exercise's weight over time (Monokai theme)">
+  <img src="docs/screenshots/progress.png" width="200" alt="Progress: volume per month and every exercise's trend">
+  <img src="docs/screenshots/exercise.png" width="200" alt="An exercise's weight over time">
 </p>
 
 ## Features
@@ -25,7 +25,16 @@ tick off sets at the gym, and let the weights go up by themselves.
   colours).
 - **Log and progress**: every workout, total volume (in tonnes once it grows),
   and per-exercise graphs by month, 3 months, year or all time.
-- **OneDrive sync** between devices; works offline. kg or lb; six themes.
+- **OneDrive sync** between devices; works offline. kg or lb; five themes.
+
+## Themes
+
+Pick one per device in Settings, or *System* to follow the phone's light/dark
+mode. Sand is the default.
+
+| Light | Sand | Dark | Black | Monokai |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/themes/light.png" width="140" alt="Light theme"> | <img src="docs/screenshots/themes/sand.png" width="140" alt="Sand theme"> | <img src="docs/screenshots/themes/dark.png" width="140" alt="Dark theme"> | <img src="docs/screenshots/themes/black.png" width="140" alt="Black theme"> | <img src="docs/screenshots/themes/monokai.png" width="140" alt="Monokai theme"> |
 
 ## Your data
 
