@@ -46,7 +46,9 @@ Two files in the app's document folder, mirrored to `Apps/Gym Logger/` in
 OneDrive:
 
 - `state.json`: `{ "format": 1, "settings": {…}, "exercises": […], "workouts": […] }`
-- `sessions.jsonl`: one finished session per line, appended and never rewritten.
+- `sessions.jsonl`: one finished session per line. A deleted workout stays as
+  a marker line (`deletedAt`, no exercises) so the deletion syncs; readers
+  should skip lines with `deletedAt`.
 - Local only, never synced: `active.json` (the workout in progress) and
   `device.json` (theme, keep screen on).
   Two copies merge by taking the union of session `id`s, so there is no
