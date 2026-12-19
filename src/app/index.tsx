@@ -2,11 +2,12 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { entryVolume, isEntrySuccessful, sessionVolume } from '@/domain/progression';
+import { totalVolume } from '@/domain/log';
 import { finishedNewestFirst, nextWorkout } from '@/domain/schedule';
 import { pendingSets, startSession } from '@/domain/session';
 import { live } from '@/domain/sync';
 import { Exercise, Session, Workout } from '@/domain/types';
-import { formatWeight, Unit } from '@/domain/units';
+import { formatVolume, formatWeight, Unit } from '@/domain/units';
 import { rotation } from '@/store/reducer';
 import { RestBar } from '@/rest/RestBar';
 import { useStore } from '@/store/StoreProvider';
@@ -47,12 +48,12 @@ function LastWorkout({
 }) {
   const raised = session.entries.filter((e) => isEntrySuccessful(e) && entryVolume(e) > 0);
   return (
-    <View style={styles.card}>
+    <Pressable style={styles.card} onPress={() => router.push('/log')}>
       <Text style={styles.section}>LAST WORKOUT</Text>
       <Text style={styles.name}>
         {workouts.get(session.workoutId)?.name ?? 'Workout'} · {day(session.startedAt)}
       </Text>
-      <Text style={styles.meta}>Lifted {formatWeight(sessionVolume(session), unit)}</Text>
+      <Text style={styles.meta}>Lifted {formatVolume(sessionVolume(session), unit)}</Text>
       {raised.map((e) => {
         const exercise = exercises.get(e.exerciseId);
         return exercise ? (
@@ -62,7 +63,7 @@ function LastWorkout({
           </Text>
         ) : null;
       })}
-    </View>
+    </Pressable>
   );
 }
 
@@ -164,8 +165,14 @@ export default function Home() {
 
         <Pressable
           style={[styles.card, styles.row, { marginTop: space.l }]}
-          onPress={() => router.push('/exercises')}
+          onPress={() => router.push('/log')}
         >
+          <Text style={[styles.name, { flex: 1 }]}>Log</Text>
+          <Text style={styles.meta}>
+            {finishedNewestFirst(sessions).length} · {formatVolume(totalVolume(sessions), unit)} ›
+          </Text>
+        </Pressable>
+        <Pressable style={[styles.card, styles.row]} onPress={() => router.push('/exercises')}>
           <Text style={[styles.name, { flex: 1 }]}>Exercises</Text>
           <Text style={styles.meta}>{exercises.size} ›</Text>
         </Pressable>

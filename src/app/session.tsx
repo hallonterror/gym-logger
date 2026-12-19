@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { sessionVolume } from '@/domain/progression';
 import { pendingSets, setEntryWeight, tapSetAndRest } from '@/domain/session';
 import { SetResult } from '@/domain/types';
-import { formatWeight, toGrams } from '@/domain/units';
+import { formatVolume, formatWeight, toGrams } from '@/domain/units';
 import { RestBar } from '@/rest/RestBar';
 import { useStore } from '@/store/StoreProvider';
 import { Button } from '@/ui/components';
@@ -84,7 +84,7 @@ export default function ActiveSession() {
         <View>
           <RestBar />
           <Text style={styles.volume}>
-            Lifted so far: {formatWeight(sessionVolume(active), unit)}
+            Lifted so far: {formatVolume(sessionVolume(active), unit)}
           </Text>
           <Button title="Finish workout" onPress={finish} />
         </View>
