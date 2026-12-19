@@ -12,7 +12,7 @@ import { Button, Field, KeyboardDoneBar, Row, Segmented } from '@/ui/components'
 import { confirm } from '@/ui/confirm';
 import { Screen } from '@/ui/Screen';
 import { WeightChart } from '@/ui/WeightChart';
-import { colors, space } from '@/ui/theme';
+import { Palette, space, useThemed } from '@/ui/theme';
 
 const EQUIPMENT: { value: Equipment; label: string }[] = [
   { value: 'barbell', label: 'Barbell' },
@@ -27,6 +27,7 @@ const parseCount = (text: string) => {
 };
 
 function History({ exerciseId, initialRange }: { exerciseId: string; initialRange: Range }) {
+  const { colors, styles } = useThemed(makeStyles);
   const { state, sessions } = useStore();
   const { unit } = state.settings;
   const [range, setRange] = useState<Range>(initialRange);
@@ -60,6 +61,7 @@ function History({ exerciseId, initialRange }: { exerciseId: string; initialRang
 }
 
 export default function EditExercise() {
+  const { colors, styles } = useThemed(makeStyles);
   const { id, range } = useLocalSearchParams<{ id: string; range?: Range }>();
   const { state, dispatch } = useStore();
   const { unit } = state.settings;
@@ -207,17 +209,18 @@ export default function EditExercise() {
   );
 }
 
-const styles = StyleSheet.create({
-  history: {
-    backgroundColor: colors.card,
-    borderRadius: 10,
-    padding: space.l,
-    marginBottom: space.xl,
-  },
-  historyTitle: { fontSize: 17, fontWeight: '600', color: colors.text, marginBottom: space.s },
-  historyRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: space.xs },
-  historyDate: { width: 56, color: colors.muted },
-  historyWeight: { width: 70, color: colors.text, fontVariant: ['tabular-nums'] },
-  historySets: { flex: 1, fontVariant: ['tabular-nums'] },
-  historyVolume: { color: colors.muted, fontVariant: ['tabular-nums'] },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    history: {
+      backgroundColor: colors.card,
+      borderRadius: 10,
+      padding: space.l,
+      marginBottom: space.xl,
+    },
+    historyTitle: { fontSize: 17, fontWeight: '600', color: colors.text, marginBottom: space.s },
+    historyRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: space.xs },
+    historyDate: { width: 56, color: colors.muted },
+    historyWeight: { width: 70, color: colors.text, fontVariant: ['tabular-nums'] },
+    historySets: { flex: 1, fontVariant: ['tabular-nums'] },
+    historyVolume: { color: colors.muted, fontVariant: ['tabular-nums'] },
+  });

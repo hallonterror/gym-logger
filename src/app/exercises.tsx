@@ -6,9 +6,10 @@ import { formatWeight } from '@/domain/units';
 import { useStore } from '@/store/StoreProvider';
 import { Button } from '@/ui/components';
 import { Screen } from '@/ui/Screen';
-import { colors, space } from '@/ui/theme';
+import { Palette, space, useThemed } from '@/ui/theme';
 
 export default function Exercises() {
+  const { colors, styles } = useThemed(makeStyles);
   const { state } = useStore();
   const { unit } = state.settings;
   const exercises = live(state.exercises).sort((a, b) => a.name.localeCompare(b.name));
@@ -52,16 +53,17 @@ export default function Exercises() {
   );
 }
 
-const styles = StyleSheet.create({
-  empty: { color: colors.muted, textAlign: 'center', marginTop: space.xl },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: 10,
-    padding: space.l,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  name: { fontSize: 17, fontWeight: '600', color: colors.text },
-  meta: { color: colors.muted, marginTop: 2 },
-  weight: { fontSize: 20, fontWeight: '600', color: colors.text },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    empty: { color: colors.muted, textAlign: 'center', marginTop: space.xl },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: 10,
+      padding: space.l,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    name: { fontSize: 17, fontWeight: '600', color: colors.text },
+    meta: { color: colors.muted, marginTop: 2 },
+    weight: { fontSize: 20, fontWeight: '600', color: colors.text },
+  });

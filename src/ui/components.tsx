@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 
-import { colors, space } from './theme';
+import { Palette, space, useThemed } from './theme';
 
 export const KEYBOARD_DONE_ID = 'keyboard-done';
 
@@ -20,6 +20,7 @@ export const KEYBOARD_DONE_ID = 'keyboard-done';
  * Fields: it puts a "Done" bar above the keyboard that closes it.
  */
 export function KeyboardDoneBar() {
+  const { colors, styles } = useThemed(makeStyles);
   if (Platform.OS !== 'ios') return null;
   return (
     <InputAccessoryView nativeID={KEYBOARD_DONE_ID}>
@@ -37,6 +38,7 @@ export function Field({
   hint,
   ...input
 }: TextInputProps & { label: string; hint?: string }) {
+  const { colors, styles } = useThemed(makeStyles);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -63,8 +65,10 @@ export function Button({
   kind?: 'primary' | 'danger' | 'plain';
   disabled?: boolean;
 }) {
+  const { colors, styles } = useThemed(makeStyles);
   const bg = kind === 'primary' ? colors.accent : kind === 'danger' ? colors.danger : 'transparent';
-  const fg = kind === 'plain' ? colors.accent : '#fff';
+  const fg =
+    kind === 'plain' ? colors.accent : kind === 'danger' ? colors.onStatus : colors.onAccent;
   return (
     <Pressable
       accessibilityRole="button"
@@ -91,6 +95,7 @@ export function Segmented<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
+  const { colors, styles } = useThemed(makeStyles);
   return (
     <View style={styles.field}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
@@ -105,7 +110,7 @@ export function Segmented<T extends string>({
               onPress={() => onChange(o.value)}
               style={[styles.segment, selected && { backgroundColor: colors.accent }]}
             >
-              <Text style={{ color: selected ? '#fff' : colors.text }}>{o.label}</Text>
+              <Text style={{ color: selected ? colors.onAccent : colors.text }}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -118,39 +123,40 @@ export function Row({ children }: { children: ReactNode }) {
   return <View style={{ flexDirection: 'row', gap: space.m }}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
-  field: { flex: 1, marginBottom: space.l },
-  label: { color: colors.muted, fontSize: 13, marginBottom: space.xs },
-  hint: { color: colors.muted, fontSize: 12, marginTop: space.xs },
-  input: {
-    backgroundColor: colors.card,
-    borderColor: colors.border,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 8,
-    paddingHorizontal: space.m,
-    paddingVertical: space.s + 2,
-    fontSize: 17,
-    color: colors.text,
-  },
-  button: { borderRadius: 8, paddingVertical: space.m, alignItems: 'center', marginTop: space.s },
-  buttonText: { fontSize: 17, fontWeight: '600' },
-  segmented: {
-    flexDirection: 'row',
-    borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    overflow: 'hidden',
-    backgroundColor: colors.card,
-  },
-  doneBar: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    paddingHorizontal: space.l,
-    paddingVertical: space.s,
-    backgroundColor: '#f1f1f3',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-  },
-  doneText: { color: colors.accent, fontSize: 17, fontWeight: '600' },
-  segment: { flex: 1, paddingVertical: space.s + 2, alignItems: 'center' },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    field: { flex: 1, marginBottom: space.l },
+    label: { color: colors.muted, fontSize: 13, marginBottom: space.xs },
+    hint: { color: colors.muted, fontSize: 12, marginTop: space.xs },
+    input: {
+      backgroundColor: colors.card,
+      borderColor: colors.border,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: 8,
+      paddingHorizontal: space.m,
+      paddingVertical: space.s + 2,
+      fontSize: 17,
+      color: colors.text,
+    },
+    button: { borderRadius: 8, paddingVertical: space.m, alignItems: 'center', marginTop: space.s },
+    buttonText: { fontSize: 17, fontWeight: '600' },
+    segmented: {
+      flexDirection: 'row',
+      borderRadius: 8,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      overflow: 'hidden',
+      backgroundColor: colors.card,
+    },
+    doneBar: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      paddingHorizontal: space.l,
+      paddingVertical: space.s,
+      backgroundColor: colors.toolbar,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    doneText: { color: colors.accent, fontSize: 17, fontWeight: '600' },
+    segment: { flex: 1, paddingVertical: space.s + 2, alignItems: 'center' },
+  });

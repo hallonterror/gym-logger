@@ -7,7 +7,8 @@ import { signInSupported, useMicrosoftSignIn } from '@/sync/auth';
 import { useSync } from '@/sync/SyncProvider';
 import { Button, Segmented } from '@/ui/components';
 import { Screen } from '@/ui/Screen';
-import { colors, space } from '@/ui/theme';
+import { THEME_OPTIONS } from '@/ui/theme';
+import { Palette, space, useThemed } from '@/ui/theme';
 
 const UNITS: { value: Unit; label: string }[] = [
   { value: 'kg', label: 'Kilograms' },
@@ -23,6 +24,7 @@ function timeAgo(date: Date): string {
 }
 
 function OneDriveSection() {
+  const { colors, styles } = useThemed(makeStyles);
   const sync = useSync();
   const { ready, signIn } = useMicrosoftSignIn();
   const [busy, setBusy] = useState(false);
@@ -85,6 +87,7 @@ function OneDriveSection() {
 }
 
 export default function Settings() {
+  const { colors, styles } = useThemed(makeStyles);
   const { state, dispatch } = useStore();
   return (
     <Screen title="Settings" back>
@@ -94,6 +97,12 @@ export default function Settings() {
           options={UNITS}
           value={state.settings.unit}
           onChange={(unit) => dispatch({ type: 'updateSettings', settings: { unit } })}
+        />
+        <Segmented
+          label="Theme"
+          options={THEME_OPTIONS}
+          value={state.settings.theme}
+          onChange={(theme) => dispatch({ type: 'updateSettings', settings: { theme } })}
         />
         <Text style={styles.muted}>
           Weights are stored exactly and only shown in the chosen unit, so switching back and forth
@@ -119,25 +128,26 @@ export default function Settings() {
   );
 }
 
-const styles = StyleSheet.create({
-  section: {
-    marginTop: space.xl,
-    backgroundColor: colors.card,
-    borderRadius: 10,
-    padding: space.l,
-  },
-  heading: { fontSize: 17, fontWeight: '600', color: colors.text, marginBottom: space.s },
-  body: { color: colors.text, marginBottom: space.s, lineHeight: 20 },
-  muted: { color: colors.muted },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginBottom: space.s },
-  error: { color: colors.danger, marginTop: space.s },
-  switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.m,
-    marginTop: space.xl,
-    backgroundColor: colors.card,
-    borderRadius: 10,
-    padding: space.l,
-  },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    section: {
+      marginTop: space.xl,
+      backgroundColor: colors.card,
+      borderRadius: 10,
+      padding: space.l,
+    },
+    heading: { fontSize: 17, fontWeight: '600', color: colors.text, marginBottom: space.s },
+    body: { color: colors.text, marginBottom: space.s, lineHeight: 20 },
+    muted: { color: colors.muted },
+    statusRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginBottom: space.s },
+    error: { color: colors.danger, marginTop: space.s },
+    switchRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.m,
+      marginTop: space.xl,
+      backgroundColor: colors.card,
+      borderRadius: 10,
+      padding: space.l,
+    },
+  });

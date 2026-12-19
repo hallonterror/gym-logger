@@ -4,11 +4,10 @@ import Svg, { Circle, Line, Polyline, Text as SvgText } from 'react-native-svg';
 
 import { HistoryPoint } from '@/domain/log';
 import { fromGrams, Unit } from '@/domain/units';
-import { colors } from './theme';
+import { Palette, useThemed } from './theme';
 
 const HEIGHT = 170;
 const PAD = { top: 12, right: 12, bottom: 22, left: 40 };
-const OUTCOME_COLOR = { success: colors.success, missed: colors.danger, skipped: colors.muted };
 
 /** A "nice" step for about four gridlines over `range`. */
 function niceStep(range: number): number {
@@ -19,6 +18,7 @@ function niceStep(range: number): number {
 
 /** Working weight over time; dots are green when every set succeeded, red when not. */
 export function WeightChart({ points, unit }: { points: HistoryPoint[]; unit: Unit }) {
+  const { colors, styles } = useThemed(makeStyles);
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
 
@@ -98,7 +98,13 @@ export function WeightChart({ points, unit }: { points: HistoryPoint[]; unit: Un
               cx={x(times[i])}
               cy={y(values[i])}
               r={points.length > 40 ? 2.5 : 4}
-              fill={OUTCOME_COLOR[p.outcome]}
+              fill={
+                p.outcome === 'success'
+                  ? colors.success
+                  : p.outcome === 'missed'
+                    ? colors.danger
+                    : colors.muted
+              }
             />
           ))}
         </Svg>
@@ -107,6 +113,7 @@ export function WeightChart({ points, unit }: { points: HistoryPoint[]; unit: Un
   );
 }
 
-const styles = StyleSheet.create({
-  empty: { color: '#6e6e73', paddingVertical: 12 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    empty: { color: colors.muted, paddingVertical: 12 },
+  });

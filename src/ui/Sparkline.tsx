@@ -1,6 +1,6 @@
 import Svg, { Circle, Polyline } from 'react-native-svg';
 
-import { colors } from './theme';
+import { useTheme } from './theme';
 
 /** A tiny trend line of weights (oldest first). */
 export function Sparkline({
@@ -12,6 +12,7 @@ export function Sparkline({
   width?: number;
   height?: number;
 }) {
+  const colors = useTheme();
   if (values.length === 0) return <Svg width={width} height={height} />;
   const min = Math.min(...values);
   const span = Math.max(...values) - min || 1;

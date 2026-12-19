@@ -9,9 +9,13 @@ import { formatVolume, formatWeight } from '@/domain/units';
 import { rotation } from '@/store/reducer';
 import { useStore } from '@/store/StoreProvider';
 import { Screen } from '@/ui/Screen';
-import { colors, space } from '@/ui/theme';
+import { Palette, space, useThemed } from '@/ui/theme';
 
-const OUTCOME_COLOR = { success: colors.success, missed: colors.danger, skipped: colors.muted };
+const outcomeColor = (colors: Palette) => ({
+  success: colors.success,
+  missed: colors.danger,
+  skipped: colors.muted,
+});
 
 function when(session: Session): string {
   const start = new Date(session.startedAt);
@@ -26,6 +30,7 @@ function when(session: Session): string {
 }
 
 export default function Log() {
+  const { colors, styles } = useThemed(makeStyles);
   const { state, sessions } = useStore();
   const { unit } = state.settings;
   const finished = finishedNewestFirst(sessions);
@@ -66,12 +71,12 @@ export default function Log() {
               const outcome = entryOutcome(e);
               return (
                 <View key={e.exerciseId} style={styles.entry}>
-                  <View style={[styles.dot, { backgroundColor: OUTCOME_COLOR[outcome] }]} />
+                  <View style={[styles.dot, { backgroundColor: outcomeColor(colors)[outcome] }]} />
                   <Text style={styles.entryName} numberOfLines={1}>
                     {exercises.get(e.exerciseId)?.name ?? 'Deleted exercise'}
                   </Text>
                   <Text style={styles.entryWeight}>{formatWeight(e.weight, unit)}</Text>
-                  <Text style={[styles.entrySets, { color: OUTCOME_COLOR[outcome] }]}>
+                  <Text style={[styles.entrySets, { color: outcomeColor(colors)[outcome] }]}>
                     {formatSets(e)}
                   </Text>
                 </View>
@@ -84,32 +89,33 @@ export default function Log() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: { paddingHorizontal: space.l, paddingBottom: space.xl, gap: space.m },
-  card: { backgroundColor: colors.card, borderRadius: 10, padding: space.l },
-  lastCard: { borderWidth: 2, borderColor: colors.accent },
-  total: { backgroundColor: colors.text },
-  totalLabel: { color: '#bbb', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
-  totalValue: { color: '#fff', fontSize: 34, fontWeight: '800', marginTop: space.xs },
-  totalMeta: { color: '#ddd', marginTop: space.xs },
-  empty: { color: colors.muted, textAlign: 'center', marginTop: space.xl },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.s },
-  name: { fontSize: 18, fontWeight: '700', color: colors.text },
-  badge: {
-    color: '#fff',
-    backgroundColor: colors.accent,
-    fontSize: 11,
-    fontWeight: '700',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  volume: { marginLeft: 'auto', fontSize: 16, fontWeight: '600', color: colors.text },
-  muted: { color: colors.muted, marginTop: 2 },
-  entry: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: space.s },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  entryName: { flex: 1, color: colors.text },
-  entryWeight: { color: colors.text, fontVariant: ['tabular-nums'] },
-  entrySets: { minWidth: 84, textAlign: 'right', fontVariant: ['tabular-nums'] },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    content: { paddingHorizontal: space.l, paddingBottom: space.xl, gap: space.m },
+    card: { backgroundColor: colors.card, borderRadius: 10, padding: space.l },
+    lastCard: { borderWidth: 2, borderColor: colors.accent },
+    total: { backgroundColor: colors.inverse },
+    totalLabel: { color: colors.onInverseMuted, fontSize: 12, fontWeight: '700', letterSpacing: 1 },
+    totalValue: { color: colors.onInverse, fontSize: 34, fontWeight: '800', marginTop: space.xs },
+    totalMeta: { color: colors.onInverseMuted, marginTop: space.xs },
+    empty: { color: colors.muted, textAlign: 'center', marginTop: space.xl },
+    row: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+    name: { fontSize: 18, fontWeight: '700', color: colors.text },
+    badge: {
+      color: colors.onAccent,
+      backgroundColor: colors.accent,
+      fontSize: 11,
+      fontWeight: '700',
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      borderRadius: 4,
+      overflow: 'hidden',
+    },
+    volume: { marginLeft: 'auto', fontSize: 16, fontWeight: '600', color: colors.text },
+    muted: { color: colors.muted, marginTop: 2 },
+    entry: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: space.s },
+    dot: { width: 8, height: 8, borderRadius: 4 },
+    entryName: { flex: 1, color: colors.text },
+    entryWeight: { color: colors.text, fontVariant: ['tabular-nums'] },
+    entrySets: { minWidth: 84, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  });

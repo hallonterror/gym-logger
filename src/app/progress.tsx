@@ -10,10 +10,11 @@ import { useStore } from '@/store/StoreProvider';
 import { Segmented } from '@/ui/components';
 import { Screen } from '@/ui/Screen';
 import { Sparkline } from '@/ui/Sparkline';
-import { colors, space } from '@/ui/theme';
+import { Palette, space, useThemed } from '@/ui/theme';
 import { VolumeChart } from '@/ui/VolumeChart';
 
 export default function Progress() {
+  const { colors, styles } = useThemed(makeStyles);
   const { state, sessions } = useStore();
   const { unit } = state.settings;
   const [range, setRange] = useState<Range>('quarter');
@@ -83,18 +84,19 @@ export default function Progress() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: { paddingHorizontal: space.l, paddingBottom: space.xl, gap: space.s },
-  card: { backgroundColor: colors.card, borderRadius: 10, padding: space.l },
-  totals: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: space.m },
-  label: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 1 },
-  big: { fontSize: 30, fontWeight: '800', color: colors.text, marginTop: 2 },
-  medium: { fontSize: 18, fontWeight: '700', color: colors.text, marginTop: 2 },
-  muted: { color: colors.muted, marginTop: 2 },
-  section: { color: colors.muted, fontSize: 13, fontWeight: '600', marginTop: space.m },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.m },
-  name: { fontSize: 17, fontWeight: '600', color: colors.text },
-  weightCol: { alignItems: 'flex-end', minWidth: 72 },
-  weight: { fontSize: 16, fontWeight: '600', color: colors.text },
-  change: { color: colors.success, fontWeight: '600', marginTop: 2 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    content: { paddingHorizontal: space.l, paddingBottom: space.xl, gap: space.s },
+    card: { backgroundColor: colors.card, borderRadius: 10, padding: space.l },
+    totals: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: space.m },
+    label: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 1 },
+    big: { fontSize: 30, fontWeight: '800', color: colors.text, marginTop: 2 },
+    medium: { fontSize: 18, fontWeight: '700', color: colors.text, marginTop: 2 },
+    muted: { color: colors.muted, marginTop: 2 },
+    section: { color: colors.muted, fontSize: 13, fontWeight: '600', marginTop: space.m },
+    row: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+    name: { fontSize: 17, fontWeight: '600', color: colors.text },
+    weightCol: { alignItems: 'flex-end', minWidth: 72 },
+    weight: { fontSize: 16, fontWeight: '600', color: colors.text },
+    change: { color: colors.success, fontWeight: '600', marginTop: 2 },
+  });

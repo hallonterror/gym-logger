@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { loadBar, platesFor } from '@/domain/plates';
 import { formatWeight, Unit } from '@/domain/units';
 import { Grams } from '@/domain/weight';
-import { colors, space } from './theme';
+import { Palette, space, useThemed } from './theme';
 
 const MAX_PLATE_HEIGHT = 56;
 
@@ -17,6 +17,7 @@ function thickness(weight: Grams, heaviest: Grams): number {
  * then plates from the collar outwards, heaviest first.
  */
 export function PlateBar({ total, bar, unit }: { total: Grams; bar: Grams; unit: Unit }) {
+  const { colors, styles } = useThemed(makeStyles);
   const inventory = platesFor(unit);
   const load = loadBar(total, bar, inventory);
   const heaviest = Math.max(...inventory.map((p) => p.weight));
@@ -56,19 +57,26 @@ export function PlateBar({ total, bar, unit }: { total: Grams; bar: Grams; unit:
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: { marginBottom: space.m },
-  drawing: { flexDirection: 'row', alignItems: 'center', height: MAX_PLATE_HEIGHT + 4 },
-  shaft: { width: 28, height: 6, backgroundColor: '#9e9e9e', borderRadius: 2 },
-  collar: { width: 6, height: 18, backgroundColor: '#757575', borderRadius: 1, marginRight: 2 },
-  plate: {
-    borderRadius: 3,
-    marginRight: 2,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(0,0,0,0.35)',
-  },
-  sleeveEnd: { width: 24, height: 10, backgroundColor: '#bdbdbd', borderRadius: 2 },
-  text: { color: colors.text, marginTop: space.xs, fontVariant: ['tabular-nums'] },
-  muted: { color: colors.muted },
-  warning: { color: colors.danger, marginTop: 2 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    wrap: { marginBottom: space.m },
+    drawing: { flexDirection: 'row', alignItems: 'center', height: MAX_PLATE_HEIGHT + 4 },
+    shaft: { width: 28, height: 6, backgroundColor: colors.metal, borderRadius: 2 },
+    collar: {
+      width: 6,
+      height: 18,
+      backgroundColor: colors.metalDark,
+      borderRadius: 1,
+      marginRight: 2,
+    },
+    plate: {
+      borderRadius: 3,
+      marginRight: 2,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: 'rgba(0,0,0,0.35)',
+    },
+    sleeveEnd: { width: 24, height: 10, backgroundColor: colors.metalLight, borderRadius: 2 },
+    text: { color: colors.text, marginTop: space.xs, fontVariant: ['tabular-nums'] },
+    muted: { color: colors.muted },
+    warning: { color: colors.danger, marginTop: 2 },
+  });

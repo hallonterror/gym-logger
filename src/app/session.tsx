@@ -12,7 +12,7 @@ import { confirm } from '@/ui/confirm';
 import { IconButton } from '@/ui/IconButton';
 import { PlateBar } from '@/ui/PlateBar';
 import { Screen } from '@/ui/Screen';
-import { colors, space } from '@/ui/theme';
+import { Palette, space, useThemed } from '@/ui/theme';
 
 function SetButton({
   set,
@@ -23,6 +23,7 @@ function SetButton({
   label: string;
   onPress: () => void;
 }) {
+  const { colors, styles } = useThemed(makeStyles);
   const style =
     set.state === 'done'
       ? styles.setDone
@@ -36,7 +37,7 @@ function SetButton({
       onPress={onPress}
       style={({ pressed }) => [styles.set, style, pressed && { opacity: 0.6 }]}
     >
-      <Text style={[styles.setText, set.state !== 'pending' && { color: '#fff' }]}>
+      <Text style={[styles.setText, set.state !== 'pending' && { color: colors.onStatus }]}>
         {set.state === 'failed' ? (set.repsDone ?? 0) : set.reps}
       </Text>
     </Pressable>
@@ -44,6 +45,7 @@ function SetButton({
 }
 
 export default function ActiveSession() {
+  const { colors, styles } = useThemed(makeStyles);
   const { state, active, setActive, finishActive } = useStore();
   if (!active) return <Redirect href="/" />;
 
@@ -150,32 +152,33 @@ export default function ActiveSession() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: { paddingHorizontal: space.l, paddingBottom: space.l, gap: space.m },
-  hint: { color: colors.muted },
-  card: { backgroundColor: colors.card, borderRadius: 10, padding: space.l },
-  header: { flexDirection: 'row', alignItems: 'center', marginBottom: space.m },
-  name: { flex: 1, fontSize: 18, fontWeight: '600', color: colors.text },
-  weight: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: colors.text,
-    minWidth: 72,
-    textAlign: 'center',
-  },
-  sets: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m },
-  set: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-  },
-  setPending: { borderColor: colors.border, backgroundColor: colors.bg },
-  setDone: { borderColor: colors.success, backgroundColor: colors.success },
-  setFailed: { borderColor: colors.danger, backgroundColor: colors.danger },
-  setText: { fontSize: 18, fontWeight: '700', color: colors.text },
-  note: { color: colors.muted, marginTop: space.m },
-  volume: { color: colors.muted, textAlign: 'center', marginBottom: space.xs },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    content: { paddingHorizontal: space.l, paddingBottom: space.l, gap: space.m },
+    hint: { color: colors.muted },
+    card: { backgroundColor: colors.card, borderRadius: 10, padding: space.l },
+    header: { flexDirection: 'row', alignItems: 'center', marginBottom: space.m },
+    name: { flex: 1, fontSize: 18, fontWeight: '600', color: colors.text },
+    weight: {
+      fontSize: 18,
+      fontWeight: '600',
+      color: colors.text,
+      minWidth: 72,
+      textAlign: 'center',
+    },
+    sets: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m },
+    set: {
+      width: 52,
+      height: 52,
+      borderRadius: 26,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 2,
+    },
+    setPending: { borderColor: colors.border, backgroundColor: colors.bg },
+    setDone: { borderColor: colors.success, backgroundColor: colors.success },
+    setFailed: { borderColor: colors.danger, backgroundColor: colors.danger },
+    setText: { fontSize: 18, fontWeight: '700', color: colors.text },
+    note: { color: colors.muted, marginTop: space.m },
+    volume: { color: colors.muted, textAlign: 'center', marginBottom: space.xs },
+  });

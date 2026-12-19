@@ -4,7 +4,7 @@ import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
 
 import { Bucket, Granularity } from '@/domain/progress';
 import { formatVolume, Unit } from '@/domain/units';
-import { colors } from './theme';
+import { useTheme } from './theme';
 
 const HEIGHT = 150;
 const PAD = { top: 16, right: 4, bottom: 20, left: 4 };
@@ -29,6 +29,7 @@ export function VolumeChart({
   kind: Granularity;
   unit: Unit;
 }) {
+  const colors = useTheme();
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
   const max = Math.max(...buckets.map((b) => b.volume), 1);

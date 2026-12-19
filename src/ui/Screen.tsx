@@ -3,7 +3,7 @@ import { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, space } from './theme';
+import { Palette, space, useThemed } from './theme';
 
 export interface HeaderAction {
   label: string;
@@ -29,6 +29,7 @@ export function Screen({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const { colors, styles } = useThemed(makeStyles);
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
       <View style={styles.header}>
@@ -66,20 +67,21 @@ export function Screen({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: space.l,
-    paddingTop: space.m,
-    paddingBottom: space.m,
-    gap: space.m,
-  },
-  back: { marginLeft: -space.s, paddingHorizontal: space.s },
-  backText: { fontSize: 34, lineHeight: 36, color: colors.accent },
-  title: { flex: 1, fontSize: 30, fontWeight: '700', color: colors.text },
-  titleSmall: { fontSize: 22 },
-  action: { fontSize: 17, color: colors.accent, fontWeight: '500' },
-  footer: { paddingHorizontal: space.l, paddingBottom: space.m },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: colors.bg },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: space.l,
+      paddingTop: space.m,
+      paddingBottom: space.m,
+      gap: space.m,
+    },
+    back: { marginLeft: -space.s, paddingHorizontal: space.s },
+    backText: { fontSize: 34, lineHeight: 36, color: colors.accent },
+    title: { flex: 1, fontSize: 30, fontWeight: '700', color: colors.text },
+    titleSmall: { fontSize: 22 },
+    action: { fontSize: 17, color: colors.accent, fontWeight: '500' },
+    footer: { paddingHorizontal: space.l, paddingBottom: space.m },
+  });

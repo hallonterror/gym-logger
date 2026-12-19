@@ -12,7 +12,7 @@ import { Button, Field, KEYBOARD_DONE_ID, KeyboardDoneBar } from '@/ui/component
 import { IconButton } from '@/ui/IconButton';
 import { confirm } from '@/ui/confirm';
 import { Screen } from '@/ui/Screen';
-import { colors, space } from '@/ui/theme';
+import { Palette, space, useThemed } from '@/ui/theme';
 
 interface Entry {
   exerciseId: Id;
@@ -34,6 +34,7 @@ function CountInput({
   onChange: (v: string) => void;
   label: string;
 }) {
+  const { colors, styles } = useThemed(makeStyles);
   return (
     <TextInput
       accessibilityLabel={label}
@@ -48,6 +49,7 @@ function CountInput({
 }
 
 export default function EditWorkout() {
+  const { colors, styles } = useThemed(makeStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, dispatch } = useStore();
   const { unit } = state.settings;
@@ -220,42 +222,43 @@ export default function EditWorkout() {
   );
 }
 
-const styles = StyleSheet.create({
-  section: { color: colors.muted, fontSize: 13, fontWeight: '600', marginBottom: space.s },
-  muted: { color: colors.muted },
-  entry: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderRadius: 10,
-    paddingVertical: space.s,
-    paddingLeft: space.m,
-    paddingRight: space.xs,
-    marginBottom: space.s,
-    gap: space.xs,
-  },
-  name: { fontSize: 16, fontWeight: '600', color: colors.text },
-  count: {
-    width: 44,
-    paddingVertical: space.s,
-    textAlign: 'center',
-    fontSize: 16,
-    color: colors.text,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    borderRadius: 6,
-    backgroundColor: colors.bg,
-  },
-  times: { color: colors.muted },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
-  chip: {
-    backgroundColor: colors.card,
-    borderRadius: 16,
-    paddingHorizontal: space.m,
-    paddingVertical: space.s,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  chipNew: { borderStyle: 'dashed', borderColor: colors.accent },
-  chipText: { color: colors.accent, fontSize: 15 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    section: { color: colors.muted, fontSize: 13, fontWeight: '600', marginBottom: space.s },
+    muted: { color: colors.muted },
+    entry: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.card,
+      borderRadius: 10,
+      paddingVertical: space.s,
+      paddingLeft: space.m,
+      paddingRight: space.xs,
+      marginBottom: space.s,
+      gap: space.xs,
+    },
+    name: { fontSize: 16, fontWeight: '600', color: colors.text },
+    count: {
+      width: 44,
+      paddingVertical: space.s,
+      textAlign: 'center',
+      fontSize: 16,
+      color: colors.text,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      borderRadius: 6,
+      backgroundColor: colors.bg,
+    },
+    times: { color: colors.muted },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
+    chip: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      paddingHorizontal: space.m,
+      paddingVertical: space.s,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+    },
+    chipNew: { borderStyle: 'dashed', borderColor: colors.accent },
+    chipText: { color: colors.accent, fontSize: 15 },
+  });

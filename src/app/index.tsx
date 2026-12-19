@@ -16,7 +16,7 @@ import { Button } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { IconButton } from '@/ui/IconButton';
 import { Screen } from '@/ui/Screen';
-import { colors, space } from '@/ui/theme';
+import { Palette, space, useThemed } from '@/ui/theme';
 
 function summary(workout: Workout, exercises: Map<string, Exercise>, unit: Unit): string {
   return workout.exercises
@@ -48,6 +48,7 @@ function LastWorkout({
   exercises: Map<string, Exercise>;
   unit: Unit;
 }) {
+  const { colors, styles } = useThemed(makeStyles);
   const raised = session.entries.filter((e) => isEntrySuccessful(e) && entryVolume(e) > 0);
   return (
     <Pressable style={styles.card} onPress={() => router.push('/log')}>
@@ -70,6 +71,7 @@ function LastWorkout({
 }
 
 export default function Home() {
+  const { colors, styles } = useThemed(makeStyles);
   const { state, sessions, dispatch, active, setActive } = useStore();
   const { unit } = state.settings;
   const workouts = rotation(state);
@@ -200,26 +202,27 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: { paddingHorizontal: space.l, paddingBottom: space.l, gap: space.s },
-  empty: { color: colors.muted, textAlign: 'center', marginVertical: space.xl },
-  card: { backgroundColor: colors.card, borderRadius: 10, padding: space.l },
-  row: { flexDirection: 'row', alignItems: 'center' },
-  next: { backgroundColor: colors.accent, marginBottom: space.m },
-  nextLabel: { color: '#cfe0f7', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
-  nextName: { color: '#fff', fontSize: 26, fontWeight: '700', marginTop: space.xs },
-  nextMeta: { color: '#e6eefa', marginTop: space.xs, lineHeight: 20 },
-  section: { color: colors.muted, fontSize: 13, fontWeight: '600', marginTop: space.s },
-  name: { fontSize: 17, fontWeight: '600', color: colors.text },
-  badge: { fontSize: 13, color: colors.accent, fontWeight: '600' },
-  meta: { color: colors.muted, marginTop: 2 },
-  raised: { color: colors.success, marginTop: 2 },
-  startButton: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    paddingVertical: space.m,
-    alignItems: 'center',
-    marginTop: space.m,
-  },
-  startText: { color: colors.accent, fontSize: 17, fontWeight: '700' },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    content: { paddingHorizontal: space.l, paddingBottom: space.l, gap: space.s },
+    empty: { color: colors.muted, textAlign: 'center', marginVertical: space.xl },
+    card: { backgroundColor: colors.card, borderRadius: 10, padding: space.l },
+    row: { flexDirection: 'row', alignItems: 'center' },
+    next: { backgroundColor: colors.accent, marginBottom: space.m },
+    nextLabel: { color: colors.onAccentMuted, fontSize: 12, fontWeight: '700', letterSpacing: 1 },
+    nextName: { color: colors.onAccent, fontSize: 26, fontWeight: '700', marginTop: space.xs },
+    nextMeta: { color: colors.onAccent, marginTop: space.xs, lineHeight: 20 },
+    section: { color: colors.muted, fontSize: 13, fontWeight: '600', marginTop: space.s },
+    name: { fontSize: 17, fontWeight: '600', color: colors.text },
+    badge: { fontSize: 13, color: colors.accent, fontWeight: '600' },
+    meta: { color: colors.muted, marginTop: 2 },
+    raised: { color: colors.success, marginTop: 2 },
+    startButton: {
+      backgroundColor: colors.card,
+      borderRadius: 8,
+      paddingVertical: space.m,
+      alignItems: 'center',
+      marginTop: space.m,
+    },
+    startText: { color: colors.accent, fontSize: 17, fontWeight: '700' },
+  });
