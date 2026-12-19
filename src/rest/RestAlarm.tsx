@@ -11,17 +11,20 @@ const KEEP_AWAKE_TAG = 'workout';
 /** v2: silent channel (the app plays the ding itself). Android channels can't be changed once created. */
 const CHANNEL = 'rest-timer-v2';
 /** Don't ding for a rest that ran out longer ago than this (the app was paused). */
-const LATE_LIMIT_MS = 5000;
+const LATE_LIMIT_MS = 2000;
 /**
  * assets/rest-alarm.m4a is this many seconds of silence followed by the ding.
  * While the phone is locked it plays from (SILENCE − seconds left). Playing audio
- * keeps the app running, so normally the app's own timer stops it just before
- * the end and plays the ding with the music lowered. If the phone stops the app
- * anyway, the ding at the end of the track still plays (over the music).
+ * keeps the app alive, but its timers are paused while locked (Android), so the
+ * handover is driven by the track's own position updates instead: just before
+ * the silence ends, the app stops the track and plays the ding with the music
+ * lowered. If even that doesn't happen, the track's own ding still plays.
  */
 const BACKGROUND_SILENCE_S = 480;
-/** Stop the background track this long before its ding, so only one ding plays. */
-const HANDOVER_MS = 300;
+/** Hand over this long before the track's own ding, so only one ding plays. */
+const HANDOVER_S = 0.6;
+/** How often the background track reports its position. */
+const TRACK_UPDATE_MS = 200;
 
 const notificationsSupported = Platform.OS !== 'web';
 
@@ -111,8 +114,12 @@ export function RestAlarm() {
   const { active, state } = useStore();
   const keepScreenOn = state.settings.keepScreenOn;
   const ding = useAudioPlayer(require('../../assets/ding.wav'));
-  const backgroundTrack = useAudioPlayer(require('../../assets/rest-alarm.m4a'));
+  const backgroundTrack = useAudioPlayer(require('../../assets/rest-alarm.m4a'), {
+    updateInterval: TRACK_UPDATE_MS,
+  });
   const trackPlaying = useRef(false);
+  /** endsAt of the rest that has already been signalled, so it dings only once. */
+  const alerted = useRef<string | null>(null);
   const rest = active?.rest;
   const latestRest = useRef(rest);
   latestRest.current = rest;
@@ -141,34 +148,52 @@ export function RestAlarm() {
     };
   }, [inWorkout, backgroundTrack]);
 
-  // When the rest is over (screen on, or locked with the app kept alive by the
-  // background track): stop the track, lower the music, buzz and ding.
+  /** Stop the background track, lower the music, buzz and ding: once per rest. */
+  const alert = useRef<(endsAt: string) => Promise<void>>(async () => {});
+  alert.current = async (endsAt: string) => {
+    if (alerted.current === endsAt) return;
+    alerted.current = endsAt;
+    if (trackPlaying.current) {
+      trackPlaying.current = false;
+      stop(backgroundTrack);
+    }
+    Vibration.vibrate(Platform.OS === 'android' ? [0, 400, 200, 400] : 400);
+    try {
+      await setAudioModeAsync(DUCKING);
+      await ding.seekTo(0);
+      ding.play();
+    } catch {
+      // No sound available; the vibration still happened.
+    }
+  };
+
+  // Screen on: a plain timer.
   useEffect(() => {
     if (!rest) return;
     const ms = new Date(rest.endsAt).getTime() - Date.now();
     if (ms < -LATE_LIMIT_MS) return;
     const timer = setTimeout(
-      async () => {
-        // If the app was paused while locked, this fires on unlock: too late to be useful.
+      () => {
+        // A timer that was paused while locked fires on unlock: too late to be useful.
         if (Date.now() - new Date(rest.endsAt).getTime() > LATE_LIMIT_MS) return;
-        if (AppState.currentState !== 'active' && !trackPlaying.current) return;
-        if (trackPlaying.current) {
-          trackPlaying.current = false;
-          stop(backgroundTrack);
-        }
-        Vibration.vibrate(Platform.OS === 'android' ? [0, 400, 200, 400] : 400);
-        try {
-          await setAudioModeAsync(DUCKING);
-          await ding.seekTo(0);
-          ding.play();
-        } catch {
-          // No sound available; the vibration still happened.
-        }
+        if (AppState.currentState !== 'active') return; // the background track handles it
+        alert.current(rest.endsAt);
       },
-      Math.max(0, ms - HANDOVER_MS),
+      Math.max(0, ms),
     );
     return () => clearTimeout(timer);
-  }, [rest, ding, backgroundTrack]);
+  }, [rest]);
+
+  // Locked: the background track's position updates still arrive; hand over
+  // to the ducked ding just before the track's own ding would play.
+  useEffect(() => {
+    const sub = backgroundTrack.addListener('playbackStatusUpdate', (status) => {
+      const current = latestRest.current;
+      if (!trackPlaying.current || !current) return;
+      if (status.currentTime >= BACKGROUND_SILENCE_S - HANDOVER_S) alert.current(current.endsAt);
+    });
+    return () => sub.remove();
+  }, [backgroundTrack]);
 
   // When the phone locks, start the background track (keeps the app running and
   // is the fallback ding) and a silent notification (fallback vibration).
@@ -194,6 +219,7 @@ export function RestAlarm() {
         if (next === 'background') scheduleRestOver(left);
       }
       if (next === 'active') {
+        if (current && restRemaining(current) === 0) alerted.current = current.endsAt;
         if (trackPlaying.current) {
           trackPlaying.current = false;
           stop(backgroundTrack);
