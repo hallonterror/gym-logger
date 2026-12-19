@@ -1,4 +1,5 @@
-import { ELEIKO_PLATES, loadBar, Plate } from './plates';
+import { ELEIKO_PLATES, loadBar, Plate, platesFor } from './plates';
+import { fromGrams, toGrams } from './units';
 import { kg, toKg } from './weight';
 
 const sideKg = (plates: Plate[]) => plates.map((p) => toKg(p.weight));
@@ -34,5 +35,18 @@ describe('loadBar', () => {
 
   it('supports a custom bar weight', () => {
     expect(sideKg(loadBar(kg(35), kg(15)).perSide)).toEqual([10]);
+  });
+});
+
+describe('pound plates', () => {
+  it('loads 135 lb as one 45 per side despite gram rounding', () => {
+    const load = loadBar(toGrams(135, 'lb'), toGrams(45, 'lb'), platesFor('lb'));
+    expect(load.perSide.map((p) => fromGrams(p.weight, 'lb'))).toEqual([45]);
+    expect(Math.abs(load.remainder)).toBeLessThan(5);
+  });
+
+  it('loads 225 lb as two 45s per side', () => {
+    const load = loadBar(toGrams(225, 'lb'), toGrams(45, 'lb'), platesFor('lb'));
+    expect(load.perSide.map((p) => fromGrams(p.weight, 'lb'))).toEqual([45, 45]);
   });
 });

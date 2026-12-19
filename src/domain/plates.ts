@@ -1,3 +1,4 @@
+import { toGrams, Unit } from './units';
 import { Grams, kg } from './weight';
 
 export interface Plate {
@@ -22,6 +23,23 @@ export const ELEIKO_PLATES: readonly Plate[] = [
 ];
 
 export const DEFAULT_BAR: Grams = kg(20);
+
+/** Standard pound plates (bumper colours). */
+export const POUND_PLATES: readonly Plate[] = [
+  { weight: toGrams(45, 'lb'), pairs: 4, color: '#1565c0', size: 1 },
+  { weight: toGrams(35, 'lb'), pairs: 2, color: '#f9a825', size: 1 },
+  { weight: toGrams(25, 'lb'), pairs: 2, color: '#2e7d32', size: 1 },
+  { weight: toGrams(10, 'lb'), pairs: 2, color: '#424242', size: 0.6 },
+  { weight: toGrams(5, 'lb'), pairs: 2, color: '#424242', size: 0.45 },
+  { weight: toGrams(2.5, 'lb'), pairs: 2, color: '#424242', size: 0.4 },
+];
+
+export function platesFor(unit: Unit): readonly Plate[] {
+  return unit === 'lb' ? POUND_PLATES : ELEIKO_PLATES;
+}
+
+/** Grams of rounding tolerated when matching a total (see loadBar). */
+const ROUNDING_SLACK = 5;
 
 export interface PlateLoad {
   /** Plates on ONE side, heaviest (innermost) first. */
@@ -67,7 +85,9 @@ export function loadBar(
   // Bounded knapsack over units of the plates' common divisor:
   // best[s] = fewest plates that sum to exactly s units.
   const unit = plates.reduce((g, p) => gcd(g, p.weight), 0);
-  const target = Math.floor(perSideTarget / unit);
+  // Pound plates are stored as rounded grams, so a total can be a few grams
+  // short of the exact plate sum; allow for that instead of dropping a step.
+  const target = Math.floor((perSideTarget + ROUNDING_SLACK) / unit);
   const INF = Number.MAX_SAFE_INTEGER;
   const best = new Array<number>(target + 1).fill(INF);
   const choice: number[][] = Array.from({ length: target + 1 }, () => []);
