@@ -1,5 +1,7 @@
 import { createContext, useContext, useMemo } from 'react';
 
+import type { ThemeSetting } from '@/domain/storage';
+
 export interface Palette {
   /** 'dark' content (status bar icons) on light themes and vice versa. */
   scheme: 'light' | 'dark';
@@ -145,7 +147,7 @@ const monokai: Palette = {
 
 export type ThemeName = 'light' | 'sand' | 'dark' | 'black' | 'monokai';
 /** The setting: a theme, or follow the phone's light/dark mode. */
-export type ThemeSetting = ThemeName | 'system';
+export type { ThemeSetting };
 
 export const THEMES: Record<ThemeName, Palette> = { light, sand, dark, black, monokai };
 

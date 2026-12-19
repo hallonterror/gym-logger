@@ -4,14 +4,67 @@ import { Unit } from './units';
 /** Bump when the shape of state.json or a sessions.jsonl line changes. */
 export const FORMAT_VERSION = 1;
 
+/** Settings shared by all devices (in state.json, synced). */
 export interface Settings {
   unit: Unit;
-  /** Keep the screen on during a workout. */
-  keepScreenOn: boolean;
-  /** Colour theme, or 'system' to follow the phone's light/dark mode. */
-  theme: 'system' | 'light' | 'sand' | 'dark' | 'black' | 'monokai';
   /** ISO timestamp of the last settings change, for merging. */
   updatedAt: string;
+}
+
+export type ThemeSetting = 'system' | 'light' | 'sand' | 'dark' | 'black' | 'monokai';
+
+/** Settings for this device only (device.json, never synced). */
+export interface DeviceSettings {
+  /** Colour theme, or 'system' to follow the phone's light/dark mode. */
+  theme: ThemeSetting;
+  /** Keep the screen on during a workout. */
+  keepScreenOn: boolean;
+}
+
+export const DEFAULT_DEVICE: DeviceSettings = { theme: 'light', keepScreenOn: false };
+
+const THEME_VALUES: readonly ThemeSetting[] = [
+  'system',
+  'light',
+  'sand',
+  'dark',
+  'black',
+  'monokai',
+];
+
+/** Reads device settings from any object, keeping only valid values. */
+function pickDevice(raw: Record<string, unknown>): Partial<DeviceSettings> {
+  const picked: Partial<DeviceSettings> = {};
+  if (THEME_VALUES.includes(raw.theme as ThemeSetting)) picked.theme = raw.theme as ThemeSetting;
+  if (typeof raw.keepScreenOn === 'boolean') picked.keepScreenOn = raw.keepScreenOn;
+  return picked;
+}
+
+export function serializeDevice(device: DeviceSettings): string {
+  return JSON.stringify(device, null, 2) + '\n';
+}
+
+/** Parses device.json; anything missing or unreadable falls back to defaults. */
+export function parseDevice(text: string): DeviceSettings {
+  try {
+    const raw: unknown = JSON.parse(text);
+    return { ...DEFAULT_DEVICE, ...(isObject(raw) ? pickDevice(raw) : {}) };
+  } catch {
+    return DEFAULT_DEVICE;
+  }
+}
+
+/**
+ * Device settings that older versions kept in state.json's settings. Used once,
+ * on a device without device.json, so the user's choice carries over.
+ */
+export function legacyDeviceSettings(stateText: string): Partial<DeviceSettings> {
+  try {
+    const raw: unknown = JSON.parse(stateText);
+    return isObject(raw) && isObject(raw.settings) ? pickDevice(raw.settings) : {};
+  } catch {
+    return {};
+  }
 }
 
 export interface AppState {
@@ -21,12 +74,7 @@ export interface AppState {
 }
 
 export const EMPTY_STATE: AppState = {
-  settings: {
-    unit: 'kg',
-    keepScreenOn: false,
-    theme: 'light',
-    updatedAt: '1970-01-01T00:00:00.000Z',
-  },
+  settings: { unit: 'kg', updatedAt: '1970-01-01T00:00:00.000Z' },
   exercises: [],
   workouts: [],
 };
@@ -65,9 +113,16 @@ export function parseState(text: string): AppState {
       `state.json has format ${format}; this app reads up to ${FORMAT_VERSION}`,
     );
   }
+  // Only shared settings; older files also held device settings, which are dropped here.
   const settings = isObject(raw.settings) ? raw.settings : {};
   return {
-    settings: { ...EMPTY_STATE.settings, ...(settings as Partial<Settings>) },
+    settings: {
+      unit: settings.unit === 'lb' ? 'lb' : 'kg',
+      updatedAt:
+        typeof settings.updatedAt === 'string'
+          ? settings.updatedAt
+          : EMPTY_STATE.settings.updatedAt,
+    },
     exercises: withTimestamps(raw.exercises) as Exercise[],
     workouts: withTimestamps(raw.workouts) as Workout[],
   };

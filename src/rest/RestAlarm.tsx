@@ -111,8 +111,8 @@ function stop(player: AudioPlayer) {
  * is over, also with the phone locked.
  */
 export function RestAlarm() {
-  const { active, state } = useStore();
-  const keepScreenOn = state.settings.keepScreenOn;
+  const { active, device } = useStore();
+  const keepScreenOn = device.keepScreenOn;
   const ding = useAudioPlayer(require('../../assets/ding.wav'));
   const backgroundTrack = useAudioPlayer(require('../../assets/rest-alarm.m4a'), {
     updateInterval: TRACK_UPDATE_MS,

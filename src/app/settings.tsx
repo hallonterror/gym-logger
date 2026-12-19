@@ -105,7 +105,7 @@ function ThemePicker({
   const { colors, styles } = useThemed(makeStyles);
   return (
     <View style={{ marginBottom: space.l }}>
-      <Text style={styles.label}>Theme</Text>
+      <Text style={styles.label}>Theme · this device</Text>
       <View style={styles.chips}>
         {THEME_OPTIONS.map((o) => {
           const selected = o.value === value;
@@ -139,7 +139,7 @@ function ThemePicker({
 
 export default function Settings() {
   const { colors, styles } = useThemed(makeStyles);
-  const { state, dispatch } = useStore();
+  const { state, dispatch, device, updateDevice } = useStore();
   return (
     <Screen title="Settings" back>
       <ScrollView contentContainerStyle={{ paddingHorizontal: space.l, paddingBottom: space.xl }}>
@@ -149,10 +149,7 @@ export default function Settings() {
           value={state.settings.unit}
           onChange={(unit) => dispatch({ type: 'updateSettings', settings: { unit } })}
         />
-        <ThemePicker
-          value={state.settings.theme}
-          onChange={(theme) => dispatch({ type: 'updateSettings', settings: { theme } })}
-        />
+        <ThemePicker value={device.theme} onChange={(theme) => updateDevice({ theme })} />
         <Text style={styles.muted}>
           Weights are stored exactly and only shown in the chosen unit, so switching back and forth
           loses nothing.
@@ -160,15 +157,14 @@ export default function Settings() {
         <View style={styles.switchRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.heading}>Keep screen on during workouts</Text>
+            <Text style={styles.muted}>This device only.</Text>
             <Text style={styles.muted}>
               Off: the phone locks as usual and a notification tells you when rest is over.
             </Text>
           </View>
           <Switch
-            value={state.settings.keepScreenOn}
-            onValueChange={(keepScreenOn) =>
-              dispatch({ type: 'updateSettings', settings: { keepScreenOn } })
-            }
+            value={device.keepScreenOn}
+            onValueChange={(keepScreenOn) => updateDevice({ keepScreenOn })}
           />
         </View>
         <OneDriveSection />

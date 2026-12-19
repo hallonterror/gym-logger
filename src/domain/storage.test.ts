@@ -1,6 +1,10 @@
 import { session, squat } from './fixtures';
 import {
+  DEFAULT_DEVICE,
   EMPTY_STATE,
+  legacyDeviceSettings,
+  parseDevice,
+  serializeDevice,
   FormatError,
   mergeSessions,
   parseSessions,
@@ -49,5 +53,28 @@ describe('sessions.jsonl', () => {
     expect(mergeSessions([b], [a, b]).map((s) => s.id)).toEqual(['a', 'b']);
     expect(mergeSessions([open], [b])[0]).toBe(b);
     expect(mergeSessions([b], [open])[0]).toBe(b);
+  });
+});
+
+describe('device settings', () => {
+  it('round-trips and falls back to defaults for junk', () => {
+    const device = { theme: 'monokai' as const, keepScreenOn: true };
+    expect(parseDevice(serializeDevice(device))).toEqual(device);
+    expect(parseDevice('nope')).toEqual(DEFAULT_DEVICE);
+    expect(parseDevice('{"theme":"neon","keepScreenOn":"yes"}')).toEqual(DEFAULT_DEVICE);
+  });
+
+  it('carries over theme and screen-on from older state.json files', () => {
+    const old = JSON.stringify({ settings: { unit: 'kg', theme: 'black', keepScreenOn: true } });
+    expect(legacyDeviceSettings(old)).toEqual({ theme: 'black', keepScreenOn: true });
+    expect(legacyDeviceSettings('{}')).toEqual({});
+  });
+
+  it('keeps them out of the shared settings', () => {
+    const old = JSON.stringify({ settings: { unit: 'lb', theme: 'black', keepScreenOn: true } });
+    expect(parseState(old).settings).toEqual({
+      unit: 'lb',
+      updatedAt: EMPTY_STATE.settings.updatedAt,
+    });
   });
 });

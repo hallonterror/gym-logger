@@ -1,5 +1,10 @@
 // Web build (used for quick previews): same API as files.ts, backed by localStorage.
 import {
+  DEFAULT_DEVICE,
+  DeviceSettings,
+  legacyDeviceSettings,
+  parseDevice,
+  serializeDevice,
   EMPTY_STATE,
   parseSessions,
   parseState,
@@ -13,6 +18,7 @@ import type { Loaded } from './files';
 const STATE_KEY = 'gym-logger/state.json';
 const SESSIONS_KEY = 'gym-logger/sessions.jsonl';
 const ACTIVE_KEY = 'gym-logger/active.json';
+const DEVICE_KEY = 'gym-logger/device.json';
 
 function read(key: string): string | null {
   try {
@@ -37,7 +43,11 @@ export async function load(): Promise<Loaded> {
     ? parseSessions(sessionsText)
     : { sessions: [], badLines: [] };
   const activeText = read(ACTIVE_KEY);
+  const deviceText = read(DEVICE_KEY);
   return {
+    device: deviceText
+      ? parseDevice(deviceText)
+      : { ...DEFAULT_DEVICE, ...(stateText ? legacyDeviceSettings(stateText) : {}) },
     state: stateText ? parseState(stateText) : EMPTY_STATE,
     sessions,
     badLines,
@@ -62,4 +72,8 @@ export function saveActive(session: Session | null) {
       // Ignore, as for writes.
     }
   }
+}
+
+export function saveDevice(device: DeviceSettings) {
+  write(DEVICE_KEY, serializeDevice(device));
 }

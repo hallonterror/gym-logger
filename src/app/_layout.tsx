@@ -11,9 +11,9 @@ import { resolveTheme, ThemeContext } from '@/ui/theme';
 
 /** Provides the palette from the theme setting (or the phone's light/dark mode). */
 function Themed({ children }: { children: ReactNode }) {
-  const { state } = useStore();
+  const { device } = useStore();
   const systemDark = useColorScheme() === 'dark';
-  const colors = resolveTheme(state.settings.theme, systemDark);
+  const colors = resolveTheme(device.theme, systemDark);
   return (
     <ThemeContext.Provider value={colors}>
       <StatusBar style={colors.scheme === 'dark' ? 'light' : 'dark'} />
