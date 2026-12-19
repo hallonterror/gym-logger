@@ -42,3 +42,9 @@ yarn-error.*
 
 # Local AI-assistant settings
 .claude/
+
+# Signing keys (never commit)
+.signing/
+*.jks
+*.keystore
+!android/app/debug.keystore
