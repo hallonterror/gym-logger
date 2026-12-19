@@ -165,7 +165,7 @@ export function resolveTheme(setting: ThemeSetting, systemDark: boolean): Palett
   return THEMES[setting] ?? light;
 }
 
-export const ThemeContext = createContext<Palette>(light);
+export const ThemeContext = createContext<Palette>(sand);
 
 export function useTheme(): Palette {
   return useContext(ThemeContext);

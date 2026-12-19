@@ -21,7 +21,7 @@ export interface DeviceSettings {
   keepScreenOn: boolean;
 }
 
-export const DEFAULT_DEVICE: DeviceSettings = { theme: 'light', keepScreenOn: false };
+export const DEFAULT_DEVICE: DeviceSettings = { theme: 'sand', keepScreenOn: false };
 
 const THEME_VALUES: readonly ThemeSetting[] = [
   'system',
