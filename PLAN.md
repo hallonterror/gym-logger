@@ -47,6 +47,8 @@ OneDrive:
 
 - `state.json`: `{ "format": 1, "settings": {…}, "exercises": […], "workouts": […] }`
 - `sessions.jsonl`: one finished session per line, appended and never rewritten.
+- Local only, never synced: `active.json` (the workout in progress) and
+  `device.json` (theme, keep screen on).
   Two copies merge by taking the union of session `id`s, so there is no
   conflict handling to speak of.
 
