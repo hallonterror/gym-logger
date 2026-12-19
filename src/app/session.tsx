@@ -204,15 +204,9 @@ export default function ActiveSession() {
           return (
             <View key={entry.exerciseId} style={styles.card}>
               <View style={styles.header}>
-                <View style={styles.titleColumn}>
-                  <Text style={styles.name} numberOfLines={2}>
-                    {name}
-                  </Text>
-                  {exercise?.equipment === 'barbell' ? (
-                    <PlateText total={entry.weight} bar={exercise.barWeight} unit={unit} small />
-                  ) : null}
-                  {exercise?.note ? <Text style={styles.note}>{exercise.note}</Text> : null}
-                </View>
+                <Text style={styles.name} numberOfLines={2}>
+                  {name}
+                </Text>
                 <IconButton
                   glyph="−"
                   label={`Lower ${name} weight`}
@@ -239,6 +233,17 @@ export default function ActiveSession() {
                   </View>
                 ) : null}
               </View>
+              {exercise?.equipment === 'barbell' ? (
+                <PlateText
+                  total={entry.weight}
+                  bar={exercise.barWeight}
+                  unit={unit}
+                  small
+                  note={exercise.note}
+                />
+              ) : exercise?.note ? (
+                <Text style={styles.note}>{exercise.note}</Text>
+              ) : null}
               <SetRow count={entry.sets.length}>
                 {(size) =>
                   entry.sets.map((set, i) => (
@@ -270,8 +275,7 @@ const makeStyles = (colors: Palette) =>
     hint: { color: colors.muted },
     card: { backgroundColor: colors.card, borderRadius: 10, padding: space.l },
     header: { flexDirection: 'row', alignItems: 'center', marginBottom: space.xs },
-    titleColumn: { flex: 1, paddingRight: space.xs },
-    name: { fontSize: 18, fontWeight: '600', color: colors.text },
+    name: { flex: 1, fontSize: 18, fontWeight: '600', color: colors.text },
     drawing: { marginLeft: space.s },
     weight: {
       fontSize: 18,
@@ -310,6 +314,6 @@ const makeStyles = (colors: Palette) =>
     setDone: { borderColor: colors.success, backgroundColor: colors.success },
     setFailed: { borderColor: colors.danger, backgroundColor: colors.danger },
     setText: { fontSize: 18, fontWeight: '700', color: colors.text },
-    note: { color: colors.muted, fontSize: 13, marginTop: 1 },
+    note: { color: colors.muted, fontSize: 13 },
     volume: { color: colors.muted, textAlign: 'center', marginBottom: space.xs },
   });

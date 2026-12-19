@@ -64,12 +64,15 @@ export function PlateText({
   bar,
   unit,
   small = false,
+  note,
 }: {
   total: Grams;
   bar: Grams;
   unit: Unit;
   /** Smaller type, for use under an exercise name. */
   small?: boolean;
+  /** Shown after the plates on the same line (small form only). */
+  note?: string;
 }) {
   const { styles } = useThemed(makeStyles);
   const load = useLoad(total, bar, unit);
@@ -83,6 +86,7 @@ export function PlateText({
         <Text style={[styles.text, styles.small]}>
           {load.perSide.length ? `${names.join(' + ')} per side` : 'Empty bar'}
           {!standardBar ? <Text style={styles.muted}> · bar {formatWeight(bar, unit)}</Text> : null}
+          {note ? <Text style={styles.muted}> · {note}</Text> : null}
         </Text>
         {!exact ? (
           <Text style={[styles.warning, styles.small]}>
