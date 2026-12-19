@@ -120,11 +120,34 @@ const black: Palette = {
   toolbar: '#1a1a1a',
 };
 
-export type ThemeName = 'light' | 'sand' | 'dark' | 'black';
+/** After the Monokai editor theme (github.com/kevinsawicki/monokai). */
+const monokai: Palette = {
+  scheme: 'dark',
+  bg: '#272822',
+  card: '#3e3d32',
+  text: '#f8f8f2',
+  muted: '#a59f85',
+  border: '#49483e',
+  accent: '#66d9ef',
+  onAccent: '#272822',
+  onAccentMuted: '#1d5f6b',
+  danger: '#f92672',
+  success: '#a6e22e',
+  onStatus: '#272822',
+  inverse: '#f8f8f2',
+  onInverse: '#272822',
+  onInverseMuted: '#75715e',
+  metal: '#90908a',
+  metalDark: '#75715e',
+  metalLight: '#a59f85',
+  toolbar: '#3e3d32',
+};
+
+export type ThemeName = 'light' | 'sand' | 'dark' | 'black' | 'monokai';
 /** The setting: a theme, or follow the phone's light/dark mode. */
 export type ThemeSetting = ThemeName | 'system';
 
-export const THEMES: Record<ThemeName, Palette> = { light, sand, dark, black };
+export const THEMES: Record<ThemeName, Palette> = { light, sand, dark, black, monokai };
 
 export const THEME_OPTIONS: { value: ThemeSetting; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -132,6 +155,7 @@ export const THEME_OPTIONS: { value: ThemeSetting; label: string }[] = [
   { value: 'sand', label: 'Sand' },
   { value: 'dark', label: 'Dark' },
   { value: 'black', label: 'Black' },
+  { value: 'monokai', label: 'Monokai' },
 ];
 
 export function resolveTheme(setting: ThemeSetting, systemDark: boolean): Palette {

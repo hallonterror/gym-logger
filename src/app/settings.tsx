@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 
 import { Unit } from '@/domain/units';
 import { useStore } from '@/store/StoreProvider';
@@ -7,7 +15,7 @@ import { signInSupported, useMicrosoftSignIn } from '@/sync/auth';
 import { useSync } from '@/sync/SyncProvider';
 import { Button, Segmented } from '@/ui/components';
 import { Screen } from '@/ui/Screen';
-import { THEME_OPTIONS } from '@/ui/theme';
+import { resolveTheme, THEME_OPTIONS, ThemeSetting } from '@/ui/theme';
 import { Palette, space, useThemed } from '@/ui/theme';
 
 const UNITS: { value: Unit; label: string }[] = [
@@ -86,6 +94,49 @@ function OneDriveSection() {
   );
 }
 
+/** Theme chips with a swatch of each theme's background and accent. */
+function ThemePicker({
+  value,
+  onChange,
+}: {
+  value: ThemeSetting;
+  onChange: (theme: ThemeSetting) => void;
+}) {
+  const { colors, styles } = useThemed(makeStyles);
+  return (
+    <View style={{ marginBottom: space.l }}>
+      <Text style={styles.label}>Theme</Text>
+      <View style={styles.chips}>
+        {THEME_OPTIONS.map((o) => {
+          const selected = o.value === value;
+          const preview = o.value === 'system' ? null : resolveTheme(o.value, false);
+          return (
+            <Pressable
+              key={o.value}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => onChange(o.value)}
+              style={[styles.chip, selected && { borderColor: colors.accent, borderWidth: 2 }]}
+            >
+              {preview ? (
+                <View style={[styles.swatch, { backgroundColor: preview.bg }]}>
+                  <View style={[styles.swatchDot, { backgroundColor: preview.accent }]} />
+                </View>
+              ) : (
+                <View style={styles.swatchSplit}>
+                  <View style={{ flex: 1, backgroundColor: resolveTheme('light', false).bg }} />
+                  <View style={{ flex: 1, backgroundColor: resolveTheme('dark', false).bg }} />
+                </View>
+              )}
+              <Text style={[styles.chipText, selected && { fontWeight: '700' }]}>{o.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 export default function Settings() {
   const { colors, styles } = useThemed(makeStyles);
   const { state, dispatch } = useStore();
@@ -98,9 +149,7 @@ export default function Settings() {
           value={state.settings.unit}
           onChange={(unit) => dispatch({ type: 'updateSettings', settings: { unit } })}
         />
-        <Segmented
-          label="Theme"
-          options={THEME_OPTIONS}
+        <ThemePicker
           value={state.settings.theme}
           onChange={(theme) => dispatch({ type: 'updateSettings', settings: { theme } })}
         />
@@ -141,6 +190,39 @@ const makeStyles = (colors: Palette) =>
     muted: { color: colors.muted },
     statusRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginBottom: space.s },
     error: { color: colors.danger, marginTop: space.s },
+    label: { color: colors.muted, fontSize: 13, marginBottom: space.xs },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
+    chip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.s,
+      backgroundColor: colors.card,
+      borderRadius: 18,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      paddingVertical: space.s,
+      paddingHorizontal: space.m,
+    },
+    chipText: { color: colors.text, fontSize: 15 },
+    swatch: {
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+    },
+    swatchDot: { width: 8, height: 8, borderRadius: 4 },
+    swatchSplit: {
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+      overflow: 'hidden',
+      flexDirection: 'row',
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+    },
     switchRow: {
       flexDirection: 'row',
       alignItems: 'center',

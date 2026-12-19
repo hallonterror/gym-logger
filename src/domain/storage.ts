@@ -9,7 +9,7 @@ export interface Settings {
   /** Keep the screen on during a workout. */
   keepScreenOn: boolean;
   /** Colour theme, or 'system' to follow the phone's light/dark mode. */
-  theme: 'system' | 'light' | 'sand' | 'dark' | 'black';
+  theme: 'system' | 'light' | 'sand' | 'dark' | 'black' | 'monokai';
   /** ISO timestamp of the last settings change, for merging. */
   updatedAt: string;
 }
