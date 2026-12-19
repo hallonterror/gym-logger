@@ -1,5 +1,12 @@
 import { session } from './fixtures';
-import { entryOutcome, formatSets, repsDone, totalVolume, weeklyVolume } from './log';
+import {
+  entryOutcome,
+  exerciseHistory,
+  formatSets,
+  repsDone,
+  totalVolume,
+  weeklyVolume,
+} from './log';
 import { kg } from './weight';
 
 describe('log helpers', () => {
@@ -33,5 +40,20 @@ describe('log helpers', () => {
       { week: '2026-12-07', volume: kg(600) },
       { week: '2026-12-14', volume: kg(600) },
     ]);
+  });
+});
+
+describe('exerciseHistory', () => {
+  it('lists sessions with the exercise oldest first, leaving out skipped ones', () => {
+    const a = session('a', 'A', '2026-12-01T10:00:00Z', ['done'], kg(60));
+    const b = session('b', 'A', '2026-12-03T10:00:00Z', ['failed'], kg(62.5));
+    const skipped = session('c', 'A', '2026-12-05T10:00:00Z', ['pending'], kg(62.5));
+    const other = session('d', 'A', '2026-12-06T10:00:00Z', ['done'], kg(40), 'bench');
+    const history = exerciseHistory([skipped, b, other, a], 'squat');
+    expect(history.map((h) => [h.sessionId, h.weight, h.outcome])).toEqual([
+      ['a', kg(60), 'success'],
+      ['b', kg(62.5), 'missed'],
+    ]);
+    expect(history[0]).toMatchObject({ volume: kg(300), sets: '5' });
   });
 });

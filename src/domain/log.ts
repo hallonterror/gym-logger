@@ -1,4 +1,4 @@
-import { isEntrySuccessful, sessionVolume } from './progression';
+import { entryVolume, isEntrySuccessful, sessionVolume } from './progression';
 import { finishedNewestFirst } from './schedule';
 import { Session, SessionEntry, SetResult } from './types';
 import { Grams } from './weight';
@@ -50,4 +50,34 @@ export function weeklyVolume(sessions: readonly Session[]): WeekVolume[] {
   return [...byWeek.entries()]
     .map(([week, volume]) => ({ week, volume }))
     .sort((a, b) => a.week.localeCompare(b.week));
+}
+
+export interface HistoryPoint {
+  sessionId: string;
+  /** ISO start time of the session. */
+  at: string;
+  weight: Grams;
+  outcome: EntryOutcome;
+  volume: Grams;
+  sets: string;
+}
+
+/** One point per finished session that included the exercise, oldest first. Skipped ones are left out. */
+export function exerciseHistory(sessions: readonly Session[], exerciseId: string): HistoryPoint[] {
+  return finishedNewestFirst(sessions)
+    .reverse()
+    .flatMap((s) => {
+      const entry = s.entries.find((e) => e.exerciseId === exerciseId);
+      if (!entry || entryOutcome(entry) === 'skipped') return [];
+      return [
+        {
+          sessionId: s.id,
+          at: s.startedAt,
+          weight: entry.weight,
+          outcome: entryOutcome(entry),
+          volume: entryVolume(entry),
+          sets: formatSets(entry),
+        },
+      ];
+    });
 }
