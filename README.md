@@ -1,0 +1,73 @@
+<img src="docs/icon.png" width="64" align="right" alt="">
+
+# Gym Logger
+
+A small, offline-first workout logger for Android and iPhone. Plan workouts,
+tick off sets at the gym, and let the weights go up by themselves.
+
+<p>
+  <img src="docs/screenshots/home.png" width="200" alt="Home: next workout, last workout and the rotation">
+  <img src="docs/screenshots/workout.png" width="200" alt="A workout: plates per side, sets and the rest timer">
+  <img src="docs/screenshots/progress.png" width="200" alt="Progress: volume per month and every exercise's trend (Dark theme)">
+  <img src="docs/screenshots/exercise.png" width="200" alt="An exercise's weight over time (Monokai theme)">
+</p>
+
+## Features
+
+- **Workouts in a rotation** (A, B, …) with sets × reps per exercise; the next
+  one is suggested, any one can be started.
+- **Tap to log sets**: once for done, again for each missed rep.
+- **Automatic progression**: an exercise goes up by its increment when every
+  set succeeds; a deload is offered after a long break.
+- **Rest timer** that vibrates and dings when rest is over, over your music
+  and with the phone locked.
+- **Plates per side** for barbell exercises, with the fewest plates (Eleiko
+  colours).
+- **Log and progress**: every workout, total volume (in tonnes once it grows),
+  and per-exercise graphs by month, 3 months, year or all time.
+- **OneDrive sync** between devices; works offline. kg or lb; six themes.
+
+## Your data
+
+Everything is plain text, easy to read or process elsewhere:
+
+| File | Contents |
+|---|---|
+| `state.json` | Settings, exercises and workouts |
+| `sessions.jsonl` | One logged workout per line (lines with `deletedAt` are deletions) |
+
+Weights are stored in grams. When signed in, both files are synced to
+`Apps/Gym Logger` in your OneDrive. The format is described in
+[PLAN.md](PLAN.md#storage-format).
+
+## Development
+
+Built with [Expo](https://expo.dev) (React Native + TypeScript) and Expo Router.
+
+```sh
+npm install      # also enables the commit-message hook
+npm test         # unit tests for the domain logic
+npm run typecheck
+npx expo start   # press w for the web preview, or scan the QR code with Expo Go
+```
+
+Domain logic (progression, plates, deload, sync merging) lives in
+`src/domain/` and has no React Native dependencies. Screens are in `src/app/`.
+
+### Building the app
+
+Android, in Expo's cloud (gives an installable APK):
+
+```sh
+eas build -p android --profile preview
+```
+
+Microsoft sign-in and the locked-phone rest alarm need a real build; they
+don't work in Expo Go.
+
+### Conventions
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/)
+(checked by a hook). `cz bump` sets the version and writes
+[CHANGELOG.md](CHANGELOG.md) in [Keep a Changelog](https://keepachangelog.com/)
+format. The roadmap is in [PLAN.md](PLAN.md).
