@@ -1,6 +1,6 @@
 """Draws the Gym Logger dumbbell icon with cairo.
 
-Usage: python3 scripts/make-icons.py assets VARIANT   (variants: blue, ember, monokai)
+Usage: python3 scripts/make-icons.py assets VARIANT   (variants: blue, ember, monokai, sand-teal, sand-cream)
 Needs: pip install cairocffi
 Writes icon.png (1024, full bleed), android-icon-foreground.png (1024, transparent,
 within the adaptive-icon safe zone), android-icon-background.png (1024, solid),
@@ -15,6 +15,9 @@ VARIANTS = {
     'blue':    ('#1565c0', '#f5f5f7', '#f5f5f7', '#f5f5f7'),
     'ember':   ('#1c1c1e', '#e8e8ea', '#ff9f1c', '#e8e8ea'),
     'monokai': ('#272822', '#f8f8f2', '#f92672', '#66d9ef'),
+    # Sand theme colours
+    'sand-teal':  ('#0f6b66', '#fffcf6', '#f4efe6', '#fffcf6'),
+    'sand-cream': ('#f4efe6', '#2b2620', '#0f6b66', '#2b2620'),
 }
 
 def rgb(h):
