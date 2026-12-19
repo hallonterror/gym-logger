@@ -1,14 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { newExercise } from '@/domain/defaults';
+import { exerciseHistory } from '@/domain/log';
 import { Equipment } from '@/domain/types';
-import { formatWeight, parseWeight } from '@/domain/units';
+import { formatVolume, formatWeight, parseWeight } from '@/domain/units';
 import { useStore } from '@/store/StoreProvider';
 import { Button, Field, KeyboardDoneBar, Row, Segmented } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { Screen } from '@/ui/Screen';
+import { WeightChart } from '@/ui/WeightChart';
 import { colors, space } from '@/ui/theme';
 
 const EQUIPMENT: { value: Equipment; label: string }[] = [
@@ -22,6 +24,36 @@ const parseCount = (text: string) => {
   const n = Number(text.trim());
   return Number.isInteger(n) && n > 0 ? n : undefined;
 };
+
+function History({ exerciseId }: { exerciseId: string }) {
+  const { state, sessions } = useStore();
+  const { unit } = state.settings;
+  const history = exerciseHistory(sessions, exerciseId);
+  const recent = history.slice(-5).reverse();
+  return (
+    <View style={styles.history}>
+      <Text style={styles.historyTitle}>Progress</Text>
+      <WeightChart points={history} unit={unit} />
+      {recent.map((h) => (
+        <View key={h.sessionId} style={styles.historyRow}>
+          <Text style={styles.historyDate}>
+            {new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+          </Text>
+          <Text style={styles.historyWeight}>{formatWeight(h.weight, unit)}</Text>
+          <Text
+            style={[
+              styles.historySets,
+              { color: h.outcome === 'success' ? colors.success : colors.danger },
+            ]}
+          >
+            {h.sets}
+          </Text>
+          <Text style={styles.historyVolume}>{formatVolume(h.volume, unit)}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
 
 export default function EditExercise() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -110,6 +142,7 @@ export default function EditExercise() {
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
       >
+        {!isNew ? <History exerciseId={original.id} /> : null}
         <Field
           label="Name"
           value={name}
@@ -169,3 +202,18 @@ export default function EditExercise() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  history: {
+    backgroundColor: colors.card,
+    borderRadius: 10,
+    padding: space.l,
+    marginBottom: space.xl,
+  },
+  historyTitle: { fontSize: 17, fontWeight: '600', color: colors.text, marginBottom: space.s },
+  historyRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: space.xs },
+  historyDate: { width: 56, color: colors.muted },
+  historyWeight: { width: 70, color: colors.text, fontVariant: ['tabular-nums'] },
+  historySets: { flex: 1, fontVariant: ['tabular-nums'] },
+  historyVolume: { color: colors.muted, fontVariant: ['tabular-nums'] },
+});
