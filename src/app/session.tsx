@@ -1,13 +1,15 @@
 import { Redirect, router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { sessionVolume } from '@/domain/progression';
 import { pendingSets, setEntryWeight, tapSetAndRest } from '@/domain/session';
 import { SetResult } from '@/domain/types';
-import { formatVolume, formatWeight, toGrams } from '@/domain/units';
+import { formatVolume, formatWeight, parseWeight, toGrams, Unit } from '@/domain/units';
+import { Grams } from '@/domain/weight';
 import { RestBar } from '@/rest/RestBar';
 import { useStore } from '@/store/StoreProvider';
-import { Button } from '@/ui/components';
+import { Button, KEYBOARD_DONE_ID, KeyboardDoneBar } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { IconButton } from '@/ui/IconButton';
 import { PlateBar } from '@/ui/PlateBar';
@@ -41,6 +43,63 @@ function SetButton({
         {set.state === 'failed' ? (set.repsDone ?? 0) : set.reps}
       </Text>
     </Pressable>
+  );
+}
+
+/**
+ * The day's weight for an exercise. Tap it to type any weight; Done or
+ * tapping elsewhere applies it, and anything that isn't a weight is ignored.
+ */
+function WeightField({
+  weight,
+  unit,
+  label,
+  onChange,
+}: {
+  weight: Grams;
+  unit: Unit;
+  label: string;
+  onChange: (weight: Grams) => void;
+}) {
+  const { styles } = useThemed(makeStyles);
+  const [draft, setDraft] = useState<string | null>(null);
+
+  function commit() {
+    if (draft === null) return;
+    const parsed = parseWeight(draft, unit);
+    if (parsed !== undefined && parsed !== weight) onChange(parsed);
+    setDraft(null);
+  }
+
+  if (draft === null) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${formatWeight(weight, unit)}. Tap to type a weight`}
+        hitSlop={6}
+        onPress={() => setDraft(formatWeight(weight, unit, false))}
+      >
+        <Text style={[styles.weight, styles.weightTappable]}>{formatWeight(weight, unit)}</Text>
+      </Pressable>
+    );
+  }
+  return (
+    <View style={styles.weightEdit}>
+      <TextInput
+        accessibilityLabel={label}
+        value={draft}
+        onChangeText={setDraft}
+        onBlur={commit}
+        onSubmitEditing={commit}
+        keyboardType="decimal-pad"
+        returnKeyType="done"
+        autoFocus
+        selectTextOnFocus
+        inputAccessoryViewID={Platform.OS === 'ios' ? KEYBOARD_DONE_ID : undefined}
+        style={styles.weightInput}
+      />
+      <Text style={styles.unit}>{unit}</Text>
+    </View>
   );
 }
 
@@ -93,7 +152,12 @@ export default function ActiveSession() {
         </View>
       }
     >
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        automaticallyAdjustKeyboardInsets
+      >
         <Text style={styles.hint}>
           Tap a set when it’s done. If you missed reps, keep tapping: each tap takes off one rep.
         </Text>
@@ -118,7 +182,12 @@ export default function ActiveSession() {
                     setActive(setEntryWeight(active, entry.exerciseId, entry.weight - step))
                   }
                 />
-                <Text style={styles.weight}>{formatWeight(entry.weight, unit)}</Text>
+                <WeightField
+                  weight={entry.weight}
+                  unit={unit}
+                  label={`${name} weight`}
+                  onChange={(weight) => setActive(setEntryWeight(active, entry.exerciseId, weight))}
+                />
                 <IconButton
                   glyph="+"
                   label={`Raise ${name} weight`}
@@ -148,6 +217,7 @@ export default function ActiveSession() {
         })}
         <Button title="Discard workout" kind="plainDanger" onPress={discard} />
       </ScrollView>
+      <KeyboardDoneBar />
     </Screen>
   );
 }
@@ -166,6 +236,27 @@ const makeStyles = (colors: Palette) =>
       minWidth: 72,
       textAlign: 'center',
     },
+    /** Dotted underline hints that the weight can be tapped. */
+    weightTappable: {
+      textDecorationLine: 'underline',
+      textDecorationStyle: 'dotted',
+      textDecorationColor: colors.muted,
+    },
+    weightEdit: { flexDirection: 'row', alignItems: 'center', minWidth: 72, gap: 4 },
+    weightInput: {
+      width: 64,
+      fontSize: 18,
+      fontWeight: '600',
+      color: colors.text,
+      textAlign: 'right',
+      paddingVertical: 2,
+      paddingHorizontal: 6,
+      borderWidth: 1.5,
+      borderColor: colors.accent,
+      borderRadius: 6,
+      backgroundColor: colors.bg,
+    },
+    unit: { fontSize: 16, color: colors.muted },
     sets: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m },
     set: {
       width: 52,
