@@ -6,7 +6,7 @@ A small, offline-first workout logger for Android and iPhone. Plan workouts,
 tick off sets at the gym, and let the weights go up by themselves.
 
 <p>
-  <img src="docs/screenshots/home.png" width="200" alt="Home: next workout, last workout and the rotation">
+  <img src="docs/screenshots/home.png" width="200" alt="Home: next workout, last workout and the rotation (Sand theme)">
   <img src="docs/screenshots/workout.png" width="200" alt="A workout: plates per side, sets and the rest timer">
   <img src="docs/screenshots/progress.png" width="200" alt="Progress: volume per month and every exercise's trend (Dark theme)">
   <img src="docs/screenshots/exercise.png" width="200" alt="An exercise's weight over time (Monokai theme)">
