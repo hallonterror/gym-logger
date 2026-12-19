@@ -133,29 +133,13 @@ Every milestone ends in something that runs on the phone.
 
 ## Next steps
 
-- **M11 Real builds** is next (moved up): the user's routine is phone locked
-  in a pocket with music in headphones, which needs the real app.
-  - Android: `eas build -p android --profile preview` → APK to install.
-  - iPhone: deferred. Free Apple ID via Xcode first
-    (`npx expo run:ios --device --configuration Release`, reinstall every
-    7 days); the Apple Developer Program if it sticks.
-  - Check on both phones: Microsoft sign-in (`gymlogger://auth`), the locked-
-    phone chimes (`assets/rest-alarm.m4a`, background audio) and the
-    notification fallback.
-- Remaining: M12 polish (plate inventory and deload rule as settings,
-  export), iPhone build when a cable is at hand, and whatever real use at
-  the gym turns up.
-- Second Android build: the rest ding plays once, with music lowered,
-  whether the phone is locked or not (handover via the background track's
-  position updates).
-- Findings from the first Android build: sign-in works (redirect route
-  added); locked + headphones played the chimes over the music, now handed
-  over to a ducked ding while the track keeps the app alive. Silent mode
-  without headphones only vibrates, as wanted.
-- Findings from Expo Go testing: unlocked, the ding ducks music (was too
-  short, now ~2.6 s); locked iPhone only buzzed (ringer off); locked
-  Android did nothing until unlock. Keep-screen-on is now a setting, off by
-  default.
+- **Android builds** now run on GitHub Actions (`.github/workflows/android.yml`),
+  signed with the user's own key (repository secrets `ANDROID_KEYSTORE_*`,
+  key kept outside git in `.signing/`). EAS remains an option.
+- **iPhone build**: deferred until a cable is at hand (free Apple ID via Xcode,
+  `npx expo run:ios --device --configuration Release`).
+- **Polish (M12)**: plate inventory and bar weights as settings, deload rule
+  as a setting, export button.
 - Checking UI: `npx expo export -p web` and screenshot it in a headless
   browser; the web preview stores data in localStorage (`files.web.ts`).
   Avoid `<Link asChild>` around a Pressable with a style array: it crashes

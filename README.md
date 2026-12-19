@@ -82,11 +82,11 @@ Domain logic (progression, plates, deload, sync merging) lives in
 
 ### Building the app
 
-Android, in Expo's cloud (gives an installable APK):
-
-```sh
-eas build -p android --profile preview
-```
+Android APKs are built by GitHub Actions
+([workflow](.github/workflows/android.yml)): run *Android APK* from the
+Actions tab, or push a version tag (`cz bump && git push --follow-tags`) to
+get the APK attached to a GitHub Release. Expo's cloud works too:
+`eas build -p android --profile preview`.
 
 Microsoft sign-in and the locked-phone rest alarm need a real build; they
 don't work in Expo Go.
