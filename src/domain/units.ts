@@ -29,8 +29,17 @@ export function parseWeight(text: string, unit: Unit): Grams | undefined {
   return toGrams(value, unit);
 }
 
-/** Large totals, rounded to whole units with thousands grouped: "12 345 kg". */
+const group = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
+
+/**
+ * Large totals. In kg: up to 10 000 kg in whole kilograms ("2 875 kg"), then
+ * tonnes, with one decimal below 100 t ("23.2 t") and whole above ("732 t").
+ * In lb: whole pounds with thousands grouped.
+ */
 export function formatVolume(grams: Grams, unit: Unit): string {
-  const whole = Math.round(grams / GRAMS_PER_UNIT[unit]);
-  return `${String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009')} ${unit}`;
+  if (unit === 'kg' && grams >= 10_000_000) {
+    const tonnes = grams / 1_000_000;
+    return tonnes < 100 ? `${tonnes.toFixed(1)} t` : `${group(Math.round(tonnes))} t`;
+  }
+  return `${group(Math.round(grams / GRAMS_PER_UNIT[unit]))} ${unit}`;
 }

@@ -23,8 +23,19 @@ describe('units', () => {
 });
 
 describe('formatVolume', () => {
-  it('rounds and groups thousands', () => {
-    expect(formatVolume(12_345_600, 'kg')).toBe('12\u2009346 kg');
+  it('shows kilograms up to 10 t, grouped', () => {
     expect(formatVolume(950_000, 'kg')).toBe('950 kg');
+    expect(formatVolume(9_999_400, 'kg')).toBe('9\u2009999 kg');
+  });
+
+  it('switches to tonnes from 10 t: one decimal below 100 t, whole above', () => {
+    expect(formatVolume(10_000_000, 'kg')).toBe('10.0 t');
+    expect(formatVolume(23_249_000, 'kg')).toBe('23.2 t');
+    expect(formatVolume(732_194_000, 'kg')).toBe('732 t');
+    expect(formatVolume(1_250_400_000, 'kg')).toBe('1\u2009250 t');
+  });
+
+  it('keeps pounds', () => {
+    expect(formatVolume(toGrams(25_000, 'lb'), 'lb')).toBe('25\u2009000 lb');
   });
 });
