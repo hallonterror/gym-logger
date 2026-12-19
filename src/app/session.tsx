@@ -146,7 +146,7 @@ export default function ActiveSession() {
             </View>
           );
         })}
-        <Button title="Discard workout" kind="plain" onPress={discard} />
+        <Button title="Discard workout" kind="plainDanger" onPress={discard} />
       </ScrollView>
     </Screen>
   );

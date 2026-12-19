@@ -214,7 +214,7 @@ export default function EditWorkout() {
 
         <View style={{ marginTop: space.xl }}>
           <Button title="Save" onPress={save} disabled={!valid} />
-          {!isNew ? <Button title="Delete workout" kind="plain" onPress={remove} /> : null}
+          {!isNew ? <Button title="Delete workout" kind="plainDanger" onPress={remove} /> : null}
         </View>
       </ScrollView>
       <KeyboardDoneBar />

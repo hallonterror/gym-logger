@@ -60,7 +60,11 @@ export default function Log() {
         ) : null}
 
         {finished.map((s, i) => (
-          <View key={s.id} style={[styles.card, i === 0 && styles.lastCard]}>
+          <Pressable
+            key={s.id}
+            style={[styles.card, i === 0 && styles.lastCard]}
+            onPress={() => router.push({ pathname: '/log/[id]', params: { id: s.id } })}
+          >
             <View style={styles.row}>
               <Text style={styles.name}>{workouts.get(s.workoutId)?.name ?? 'Workout'}</Text>
               {i === 0 ? <Text style={styles.badge}>LAST</Text> : null}
@@ -82,7 +86,7 @@ export default function Log() {
                 </View>
               );
             })}
-          </View>
+          </Pressable>
         ))}
       </ScrollView>
     </Screen>

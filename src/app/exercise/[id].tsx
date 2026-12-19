@@ -202,7 +202,7 @@ export default function EditExercise() {
           </Text>
         ) : null}
         <Button title="Save" onPress={save} disabled={problems.length > 0} />
-        {!isNew ? <Button title="Delete exercise" kind="plain" onPress={remove} /> : null}
+        {!isNew ? <Button title="Delete exercise" kind="plainDanger" onPress={remove} /> : null}
       </ScrollView>
       <KeyboardDoneBar />
     </Screen>

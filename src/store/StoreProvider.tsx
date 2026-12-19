@@ -13,6 +13,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import {
   AppState,
   DEFAULT_DEVICE,
+  deletedSession,
   DeviceSettings,
   EMPTY_STATE,
   mergeSessions,
@@ -34,6 +35,8 @@ interface Store {
   setActive: (session: Session | null) => void;
   /** Logs the active session and applies progression. Returns the logged session. */
   finishActive: () => Session | null;
+  /** Deletes a logged workout (leaves a marker so the deletion syncs). */
+  deleteSession: (id: string) => void;
   /** Settings for this device only (theme, keep screen on); not synced. */
   device: DeviceSettings;
   updateDevice: (change: Partial<DeviceSettings>) => void;
@@ -75,6 +78,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loaded.current) saveDevice(device);
   }, [device]);
+
+  const deleteSession = useCallback((id: string) => {
+    const at = new Date().toISOString();
+    setSessions((current) => current.map((s) => (s.id === id ? deletedSession(s, at) : s)));
+  }, []);
 
   const updateDevice = useCallback(
     (change: Partial<DeviceSettings>) => setDevice((current) => ({ ...current, ...change })),
@@ -123,6 +131,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         active,
         setActive,
         finishActive,
+        deleteSession,
         device,
         updateDevice,
       }}

@@ -62,13 +62,19 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  kind?: 'primary' | 'danger' | 'plain';
+  kind?: 'primary' | 'danger' | 'plain' | 'plainDanger';
   disabled?: boolean;
 }) {
   const { colors, styles } = useThemed(makeStyles);
   const bg = kind === 'primary' ? colors.accent : kind === 'danger' ? colors.danger : 'transparent';
   const fg =
-    kind === 'plain' ? colors.accent : kind === 'danger' ? colors.onStatus : colors.onAccent;
+    kind === 'plain'
+      ? colors.accent
+      : kind === 'plainDanger'
+        ? colors.danger
+        : kind === 'danger'
+          ? colors.onStatus
+          : colors.onAccent;
   return (
     <Pressable
       accessibilityRole="button"
