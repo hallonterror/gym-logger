@@ -87,6 +87,9 @@ Every milestone ends in something that runs on the phone.
 - [x] **M6 Log**: list of past sessions with the last one highlighted and the
       next one clear; total volume per session and overall.
 - [x] **M7 Graph per exercise**: weight (and volume) over time.
+- [x] **M7c Themes**: Light, Sand, Dark, Black, or follow the system;
+      colours come from `useThemed(makeStyles)` in `src/ui/theme.ts` (never
+      hard-code colours in components). Totals ≥ 10 t are shown in tonnes.
 - [x] **M7b Progress screen**: volume per workout/week/month for Month,
       3 months, Year and All; every exercise with a trend line and change;
       the same ranges on exercise graphs (range buttons instead of zooming).
