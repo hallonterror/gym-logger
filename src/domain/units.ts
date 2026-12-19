@@ -28,3 +28,9 @@ export function parseWeight(text: string, unit: Unit): Grams | undefined {
   if (text.trim() === '' || !Number.isFinite(value) || value < 0) return undefined;
   return toGrams(value, unit);
 }
+
+/** Large totals, rounded to whole units with thousands grouped: "12 345 kg". */
+export function formatVolume(grams: Grams, unit: Unit): string {
+  const whole = Math.round(grams / GRAMS_PER_UNIT[unit]);
+  return `${String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009')} ${unit}`;
+}

@@ -1,4 +1,4 @@
-import { formatWeight, fromGrams, parseWeight, toGrams } from './units';
+import { formatVolume, formatWeight, fromGrams, parseWeight, toGrams } from './units';
 
 describe('units', () => {
   it('round-trips kg exactly', () => {
@@ -19,5 +19,12 @@ describe('units', () => {
     expect(parseWeight('', 'kg')).toBeUndefined();
     expect(parseWeight('abc', 'kg')).toBeUndefined();
     expect(parseWeight('-5', 'kg')).toBeUndefined();
+  });
+});
+
+describe('formatVolume', () => {
+  it('rounds and groups thousands', () => {
+    expect(formatVolume(12_345_600, 'kg')).toBe('12\u2009346 kg');
+    expect(formatVolume(950_000, 'kg')).toBe('950 kg');
   });
 });
