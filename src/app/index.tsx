@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { entryVolume, isEntrySuccessful, sessionVolume } from '@/domain/progression';
+import { applyDeload, deloadSuggestions } from '@/domain/deload';
 import { totalVolume } from '@/domain/log';
 import { finishedNewestFirst, nextWorkout } from '@/domain/schedule';
 import { pendingSets, startSession } from '@/domain/session';
@@ -12,6 +13,7 @@ import { rotation } from '@/store/reducer';
 import { RestBar } from '@/rest/RestBar';
 import { useStore } from '@/store/StoreProvider';
 import { Button } from '@/ui/components';
+import { confirm } from '@/ui/confirm';
 import { IconButton } from '@/ui/IconButton';
 import { Screen } from '@/ui/Screen';
 import { colors, space } from '@/ui/theme';
@@ -76,8 +78,25 @@ export default function Home() {
   const last = finishedNewestFirst(sessions)[0];
   const activeWorkout = active && state.workouts.find((w) => w.id === active.workoutId);
 
-  function start(workout: Workout) {
-    setActive(startSession(workout, [...exercises.values()]));
+  async function start(workout: Workout) {
+    const list = [...exercises.values()];
+    let session = startSession(workout, list);
+    const suggestions = deloadSuggestions(workout, list, sessions);
+    if (suggestions.length > 0) {
+      const lines = suggestions.map(
+        (s) =>
+          `${exercises.get(s.exerciseId)?.name}: ${formatWeight(s.from, unit)} → ${formatWeight(s.to, unit)} (${s.days} days)`,
+      );
+      const lower = await confirm(
+        'Long break: lower the weights?',
+        `${lines.join('\n')}\n\nEasing back in lowers the risk of failing sets. The weights go up again from there as usual.`,
+        'Lower weights',
+        false,
+        'Keep weights',
+      );
+      if (lower) session = applyDeload(session, suggestions);
+    }
+    setActive(session);
     router.push('/session');
   }
 
