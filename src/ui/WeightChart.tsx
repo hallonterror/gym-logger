@@ -97,7 +97,7 @@ export function WeightChart({ points, unit }: { points: HistoryPoint[]; unit: Un
               key={p.sessionId}
               cx={x(times[i])}
               cy={y(values[i])}
-              r={4}
+              r={points.length > 40 ? 2.5 : 4}
               fill={OUTCOME_COLOR[p.outcome]}
             />
           ))}

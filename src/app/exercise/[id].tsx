@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { newExercise } from '@/domain/defaults';
 import { exerciseHistory } from '@/domain/log';
+import { inRange, Range, RANGES } from '@/domain/progress';
 import { Equipment } from '@/domain/types';
 import { formatVolume, formatWeight, parseWeight } from '@/domain/units';
 import { useStore } from '@/store/StoreProvider';
@@ -25,14 +26,17 @@ const parseCount = (text: string) => {
   return Number.isInteger(n) && n > 0 ? n : undefined;
 };
 
-function History({ exerciseId }: { exerciseId: string }) {
+function History({ exerciseId, initialRange }: { exerciseId: string; initialRange: Range }) {
   const { state, sessions } = useStore();
   const { unit } = state.settings;
-  const history = exerciseHistory(sessions, exerciseId);
+  const [range, setRange] = useState<Range>(initialRange);
+  const now = new Date();
+  const history = exerciseHistory(sessions, exerciseId).filter((h) => inRange(h.at, range, now));
   const recent = history.slice(-5).reverse();
   return (
     <View style={styles.history}>
       <Text style={styles.historyTitle}>Progress</Text>
+      <Segmented options={RANGES} value={range} onChange={setRange} />
       <WeightChart points={history} unit={unit} />
       {recent.map((h) => (
         <View key={h.sessionId} style={styles.historyRow}>
@@ -56,7 +60,7 @@ function History({ exerciseId }: { exerciseId: string }) {
 }
 
 export default function EditExercise() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, range } = useLocalSearchParams<{ id: string; range?: Range }>();
   const { state, dispatch } = useStore();
   const { unit } = state.settings;
   const isNew = id === 'new';
@@ -142,7 +146,7 @@ export default function EditExercise() {
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
       >
-        {!isNew ? <History exerciseId={original.id} /> : null}
+        {!isNew ? <History exerciseId={original.id} initialRange={range ?? 'all'} /> : null}
         <Field
           label="Name"
           value={name}

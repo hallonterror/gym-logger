@@ -1,12 +1,5 @@
 import { session } from './fixtures';
-import {
-  entryOutcome,
-  exerciseHistory,
-  formatSets,
-  repsDone,
-  totalVolume,
-  weeklyVolume,
-} from './log';
+import { entryOutcome, exerciseHistory, formatSets, repsDone, totalVolume } from './log';
 import { kg } from './weight';
 
 describe('log helpers', () => {
@@ -28,18 +21,6 @@ describe('log helpers', () => {
     const a = session('a', 'A', '2026-12-01T10:00:00Z', ['done']);
     const open = { ...session('b', 'A', '2026-12-02T10:00:00Z', ['done']), finishedAt: undefined };
     expect(totalVolume([a, open])).toBe(kg(300));
-  });
-
-  it('groups volume by week starting on Monday', () => {
-    const sessions = [
-      session('a', 'A', '2026-12-07T10:00:00', ['done']), // Monday
-      session('b', 'B', '2026-12-13T10:00:00', ['done']), // Sunday, same week
-      session('c', 'A', '2026-12-14T10:00:00', ['done', 'done']), // next Monday
-    ];
-    expect(weeklyVolume(sessions)).toEqual([
-      { week: '2026-12-07', volume: kg(600) },
-      { week: '2026-12-14', volume: kg(600) },
-    ]);
   });
 });
 

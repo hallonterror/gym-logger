@@ -26,32 +26,6 @@ export function totalVolume(sessions: readonly Session[]): Grams {
   return finishedNewestFirst(sessions).reduce((sum, s) => sum + sessionVolume(s), 0);
 }
 
-export interface WeekVolume {
-  /** Monday of the week, YYYY-MM-DD (local time). */
-  week: string;
-  volume: Grams;
-}
-
-function mondayOf(date: Date): string {
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const offset = (d.getDay() + 6) % 7; // Monday = 0
-  d.setDate(d.getDate() - offset);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
-/** Volume per calendar week, oldest first, for weeks with at least one session. */
-export function weeklyVolume(sessions: readonly Session[]): WeekVolume[] {
-  const byWeek = new Map<string, Grams>();
-  for (const s of finishedNewestFirst(sessions)) {
-    const week = mondayOf(new Date(s.startedAt));
-    byWeek.set(week, (byWeek.get(week) ?? 0) + sessionVolume(s));
-  }
-  return [...byWeek.entries()]
-    .map(([week, volume]) => ({ week, volume }))
-    .sort((a, b) => a.week.localeCompare(b.week));
-}
-
 export interface HistoryPoint {
   sessionId: string;
   /** ISO start time of the session. */

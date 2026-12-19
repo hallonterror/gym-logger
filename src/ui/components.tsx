@@ -86,14 +86,14 @@ export function Segmented<T extends string>({
   value,
   onChange,
 }: {
-  label: string;
+  label?: string;
   options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
 }) {
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
       <View style={styles.segmented}>
         {options.map((o) => {
           const selected = o.value === value;
