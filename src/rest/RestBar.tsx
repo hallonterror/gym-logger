@@ -20,7 +20,12 @@ export function RestBar() {
 
   return (
     <View style={[styles.bar, done && styles.barDone]} accessibilityLiveRegion="polite">
-      <View style={[styles.fill, { width: `${Math.min(100, progress * 100)}%` }]} />
+      {!done ? (
+        // The track covers the whole bar (padding included), so 100 % really is full width.
+        <View style={styles.track} pointerEvents="none">
+          <View style={[styles.fill, { width: `${Math.min(100, progress * 100)}%` }]} />
+        </View>
+      ) : null}
       <Text style={[styles.time, done && { color: colors.onStatus }]}>
         {done ? 'Go! Next set' : `Rest ${formatSeconds(left)}`}
       </Text>
@@ -56,14 +61,8 @@ const makeStyles = (colors: Palette) =>
       overflow: 'hidden',
     },
     barDone: { backgroundColor: colors.success },
-    fill: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      backgroundColor: colors.onInverse,
-      opacity: 0.15,
-    },
+    track: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
+    fill: { height: '100%', backgroundColor: colors.onInverse, opacity: 0.15 },
     time: {
       flex: 1,
       color: colors.onInverse,
