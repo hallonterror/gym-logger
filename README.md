@@ -36,17 +36,34 @@ mode. Sand is the default.
 |:---:|:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/themes/light.png" width="140" alt="Light theme"> | <img src="docs/screenshots/themes/sand.png" width="140" alt="Sand theme"> | <img src="docs/screenshots/themes/dark.png" width="140" alt="Dark theme"> | <img src="docs/screenshots/themes/black.png" width="140" alt="Black theme"> | <img src="docs/screenshots/themes/monokai.png" width="140" alt="Monokai theme"> |
 
-## Your data
+## Your data stays yours
 
-Everything is plain text, easy to read or process elsewhere:
+Gym Logger has no server and no account of its own. Your workouts are never
+sent to us, because there is nowhere to send them.
+
+- **On your phone first.** Everything is stored on the device and works
+  offline. Without signing in, nothing leaves the phone.
+- **In your own OneDrive, if you want sync.** Sign in with your personal
+  Microsoft account and the app keeps a copy in `Apps/Gym Logger` in *your*
+  OneDrive. Other devices you sign in on read the same files. The app talks
+  only to Microsoft (sign-in and the OneDrive API), directly from your device.
+- **Only its own folder.** The app asks for `Files.ReadWrite.AppFolder`: it
+  can read and write its own folder in your OneDrive and nothing else. It also
+  reads your account name to show who is signed in.
+- **Yours to keep or remove.** Sign out in Settings, remove the app's access
+  on your Microsoft account's [app permissions page](https://account.live.com/consent/Manage),
+  or delete the `Apps/Gym Logger` folder. Your sign-in stays on your device
+  (in the phone's keychain); it isn't in the files or anywhere else.
+
+The data is plain text, so you can read it, back it up or analyse it with
+anything:
 
 | File | Contents |
 |---|---|
 | `state.json` | Settings, exercises and workouts |
 | `sessions.jsonl` | One logged workout per line (lines with `deletedAt` are deletions) |
 
-Weights are stored in grams. When signed in, both files are synced to
-`Apps/Gym Logger` in your OneDrive. The format is described in
+Weights are stored in grams. The format is described in
 [PLAN.md](PLAN.md#storage-format).
 
 ## Development
