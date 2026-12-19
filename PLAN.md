@@ -87,7 +87,7 @@ Every milestone ends in something that runs on the phone.
 - [x] **M6 Log**: list of past sessions with the last one highlighted and the
       next one clear; total volume per session and overall.
 - [x] **M7 Graph per exercise**: weight (and volume) over time.
-- [ ] **M8 Plate visualisation**: draws the bar with the fewest plates that
+- [x] **M8 Plate visualisation**: draws the bar with the fewest plates that
       make the total, Eleiko colours, configurable plate inventory.
 - [ ] **M9 Deload prompt**: wire the deload rule into starting a session.
 - [ ] **M10 OneDrive sync**: Microsoft sign-in (Files.ReadWrite.AppFolder,
@@ -132,9 +132,10 @@ Every milestone ends in something that runs on the phone.
   - Check on both phones: Microsoft sign-in (`gymlogger://auth`), the locked-
     phone chimes (`assets/rest-alarm.m4a`, background audio) and the
     notification fallback.
-- Then **M8 Plate visualisation**: draw the bar with the fewest plates for
-  the weight (`loadBar` in `src/domain/plates.ts` is done and tested) on the
-  workout screen; plate inventory as a setting.
+- Then **M9 Deload prompt**: when starting a workout, suggest lower weights
+  for exercises not done for a while (`suggestDeload` in
+  `src/domain/schedule.ts` is done and tested); accept or ignore.
+- Later: plate inventory and bar weights as settings (M12).
 - Findings from the first Android build: sign-in works (redirect route
   added); locked + headphones played the chimes over the music, now handed
   over to a ducked ding while the track keeps the app alive. Silent mode
