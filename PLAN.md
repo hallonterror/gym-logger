@@ -84,7 +84,7 @@ Every milestone ends in something that runs on the phone.
       (done/failed), finish → saved to the log, progression applied.
 - [x] **M5 Rest timer**: starts on set completion, countdown, keep-awake,
       vibrate + ding at zero, notification if the app is in the background.
-- [ ] **M6 Log**: list of past sessions with the last one highlighted and the
+- [x] **M6 Log**: list of past sessions with the last one highlighted and the
       next one clear; total volume per session and overall.
 - [ ] **M7 Graph per exercise**: weight (and volume) over time.
 - [ ] **M8 Plate visualisation**: draws the bar with the fewest plates that
@@ -132,8 +132,8 @@ Every milestone ends in something that runs on the phone.
   - Check on both phones: Microsoft sign-in (`gymlogger://auth`), the locked-
     phone chimes (`assets/rest-alarm.m4a`, background audio) and the
     notification fallback.
-- Then **M6 Log**: past sessions newest first with date, workout, volume and
-  per-exercise results; total volume over time as the progress figure.
+- Then **M7 Graph per exercise**: weight (and volume) over time from the
+  log, with `react-native-svg`.
 - Findings from the first Android build: sign-in works (redirect route
   added); locked + headphones played the chimes over the music, now handed
   over to a ducked ding while the track keeps the app alive. Silent mode
