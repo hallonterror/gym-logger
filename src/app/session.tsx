@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { sessionVolume } from '@/domain/progression';
@@ -12,17 +12,38 @@ import { useStore } from '@/store/StoreProvider';
 import { Button, KEYBOARD_DONE_ID, KeyboardDoneBar } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { IconButton } from '@/ui/IconButton';
-import { PlateBar } from '@/ui/PlateBar';
+import { PlateDrawing, PlateText } from '@/ui/PlateBar';
 import { Screen } from '@/ui/Screen';
 import { Palette, space, useThemed } from '@/ui/theme';
+
+/**
+ * The row of set buttons. Buttons are sized so that five fill the row; fewer
+ * keep that size, and more than five shrink to share the row.
+ */
+const SETS_PER_ROW = 5;
+const SET_GAP = 8;
+
+function SetRow({ count, children }: { count: number; children: (size: number) => ReactNode }) {
+  const { styles } = useThemed(makeStyles);
+  const [width, setWidth] = useState(0);
+  const slots = Math.max(count, SETS_PER_ROW);
+  const size = width > 0 ? Math.floor((width - (slots - 1) * SET_GAP) / slots) : 0;
+  return (
+    <View style={styles.sets} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {size > 0 ? children(size) : null}
+    </View>
+  );
+}
 
 function SetButton({
   set,
   label,
+  size,
   onPress,
 }: {
   set: SetResult;
   label: string;
+  size: number;
   onPress: () => void;
 }) {
   const { colors, styles } = useThemed(makeStyles);
@@ -37,9 +58,20 @@ function SetButton({
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${set.state === 'failed' ? `failed, ${set.repsDone ?? 0} reps` : set.state}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.set, style, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [
+        styles.set,
+        { width: size, height: size, borderRadius: size / 2 },
+        style,
+        pressed && { opacity: 0.6 },
+      ]}
     >
-      <Text style={[styles.setText, set.state !== 'pending' && { color: colors.onStatus }]}>
+      <Text
+        style={[
+          styles.setText,
+          { fontSize: Math.max(13, Math.min(20, size * 0.32)) },
+          set.state !== 'pending' && { color: colors.onStatus },
+        ]}
+      >
         {set.state === 'failed' ? (set.repsDone ?? 0) : set.reps}
       </Text>
     </Pressable>
@@ -172,9 +204,15 @@ export default function ActiveSession() {
           return (
             <View key={entry.exerciseId} style={styles.card}>
               <View style={styles.header}>
-                <Text style={styles.name} numberOfLines={1}>
-                  {name}
-                </Text>
+                <View style={styles.titleColumn}>
+                  <Text style={styles.name} numberOfLines={2}>
+                    {name}
+                  </Text>
+                  {exercise?.equipment === 'barbell' ? (
+                    <PlateText total={entry.weight} bar={exercise.barWeight} unit={unit} small />
+                  ) : null}
+                  {exercise?.note ? <Text style={styles.note}>{exercise.note}</Text> : null}
+                </View>
                 <IconButton
                   glyph="−"
                   label={`Lower ${name} weight`}
@@ -195,23 +233,27 @@ export default function ActiveSession() {
                     setActive(setEntryWeight(active, entry.exerciseId, entry.weight + step))
                   }
                 />
+                {exercise?.equipment === 'barbell' ? (
+                  <View style={styles.drawing}>
+                    <PlateDrawing total={entry.weight} bar={exercise.barWeight} unit={unit} />
+                  </View>
+                ) : null}
               </View>
-              {exercise?.equipment === 'barbell' ? (
-                <PlateBar total={entry.weight} bar={exercise.barWeight} unit={unit} />
-              ) : null}
-              <View style={styles.sets}>
-                {entry.sets.map((set, i) => (
-                  <SetButton
-                    key={i}
-                    set={set}
-                    label={`${name} set ${i + 1}`}
-                    onPress={() =>
-                      setActive(tapSetAndRest(active, entry.exerciseId, i, restSeconds))
-                    }
-                  />
-                ))}
-              </View>
-              {exercise?.note ? <Text style={styles.note}>{exercise.note}</Text> : null}
+              <SetRow count={entry.sets.length}>
+                {(size) =>
+                  entry.sets.map((set, i) => (
+                    <SetButton
+                      key={i}
+                      size={size}
+                      set={set}
+                      label={`${name} set ${i + 1}`}
+                      onPress={() =>
+                        setActive(tapSetAndRest(active, entry.exerciseId, i, restSeconds))
+                      }
+                    />
+                  ))
+                }
+              </SetRow>
             </View>
           );
         })}
@@ -227,13 +269,14 @@ const makeStyles = (colors: Palette) =>
     content: { paddingHorizontal: space.l, paddingBottom: space.l, gap: space.m },
     hint: { color: colors.muted },
     card: { backgroundColor: colors.card, borderRadius: 10, padding: space.l },
-    header: { flexDirection: 'row', alignItems: 'center', marginBottom: space.m },
-    name: { flex: 1, fontSize: 18, fontWeight: '600', color: colors.text },
+    header: { flexDirection: 'row', alignItems: 'center', marginBottom: space.xs },
+    titleColumn: { flex: 1, paddingRight: space.xs },
+    name: { fontSize: 18, fontWeight: '600', color: colors.text },
+    drawing: { marginLeft: space.s },
     weight: {
       fontSize: 18,
       fontWeight: '600',
       color: colors.text,
-      minWidth: 72,
       textAlign: 'center',
     },
     /** Dotted underline hints that the weight can be tapped. */
@@ -242,7 +285,7 @@ const makeStyles = (colors: Palette) =>
       textDecorationStyle: 'dotted',
       textDecorationColor: colors.muted,
     },
-    weightEdit: { flexDirection: 'row', alignItems: 'center', minWidth: 72, gap: 4 },
+    weightEdit: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     weightInput: {
       width: 64,
       fontSize: 18,
@@ -257,11 +300,8 @@ const makeStyles = (colors: Palette) =>
       backgroundColor: colors.bg,
     },
     unit: { fontSize: 16, color: colors.muted },
-    sets: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m },
+    sets: { flexDirection: 'row', gap: SET_GAP, marginTop: space.m, minHeight: 40 },
     set: {
-      width: 52,
-      height: 52,
-      borderRadius: 26,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 2,
@@ -270,6 +310,6 @@ const makeStyles = (colors: Palette) =>
     setDone: { borderColor: colors.success, backgroundColor: colors.success },
     setFailed: { borderColor: colors.danger, backgroundColor: colors.danger },
     setText: { fontSize: 18, fontWeight: '700', color: colors.text },
-    note: { color: colors.muted, marginTop: space.m },
+    note: { color: colors.muted, fontSize: 13, marginTop: 1 },
     volume: { color: colors.muted, textAlign: 'center', marginBottom: space.xs },
   });
