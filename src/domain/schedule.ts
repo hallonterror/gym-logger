@@ -46,10 +46,10 @@ export function suggestDeload(
   return suggested < weight ? suggested : undefined;
 }
 
-/** Finished sessions, newest first. */
+/** Finished sessions that haven't been deleted, newest first. */
 export function finishedNewestFirst(sessions: readonly Session[]): Session[] {
   return sessions
-    .filter((s) => s.finishedAt)
+    .filter((s) => s.finishedAt && !s.deletedAt)
     .slice()
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 }

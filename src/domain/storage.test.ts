@@ -1,6 +1,8 @@
 import { session, squat } from './fixtures';
+import { finishedNewestFirst } from './schedule';
 import {
   DEFAULT_DEVICE,
+  deletedSession,
   EMPTY_STATE,
   legacyDeviceSettings,
   parseDevice,
@@ -76,5 +78,25 @@ describe('device settings', () => {
       unit: 'lb',
       updatedAt: EMPTY_STATE.settings.updatedAt,
     });
+  });
+});
+
+describe('deleting sessions', () => {
+  const a = session('a', 'A', '2026-12-01T10:00:00Z', ['done']);
+  const gone = deletedSession(a, '2026-12-19T10:00:00.000Z');
+
+  it('keeps only a marker without the exercises', () => {
+    expect(gone).toMatchObject({ id: 'a', entries: [], deletedAt: '2026-12-19T10:00:00.000Z' });
+    expect(parseSessions(serializeSessions([gone])).sessions).toEqual([gone]);
+  });
+
+  it('wins over the undeleted copy from another device, both ways', () => {
+    expect(mergeSessions([a], [gone])).toEqual([gone]);
+    expect(mergeSessions([gone], [a])).toEqual([gone]);
+  });
+
+  it('is left out of the log and everything computed from it', () => {
+    const b = session('b', 'B', '2026-12-03T10:00:00Z', ['done']);
+    expect(finishedNewestFirst([gone, b]).map((s) => s.id)).toEqual(['b']);
   });
 });

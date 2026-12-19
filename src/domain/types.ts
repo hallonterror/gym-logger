@@ -70,6 +70,8 @@ export interface Session {
   entries: SessionEntry[];
   /** Rest countdown in progress. Only on the workout in progress; never logged. */
   rest?: Rest;
+  /** Set when a logged workout is deleted; the marker syncs so other devices drop it too. */
+  deletedAt?: string;
 }
 
 export interface Rest {

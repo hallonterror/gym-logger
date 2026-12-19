@@ -158,14 +158,31 @@ export function parseSessions(text: string): ParsedSessions {
 }
 
 /**
- * Union of two session lists by id, oldest first. If both have the same id,
- * the finished one (or the one finished later) wins.
+ * Union of two session lists by id, oldest first. If both have the same id, a
+ * deleted one wins (deletion is final), then the finished one, or the one
+ * finished later.
  */
 export function mergeSessions(a: readonly Session[], b: readonly Session[]): Session[] {
   const byId = new Map<string, Session>();
+  const rank = (s: Session) => `${s.deletedAt ? 1 : 0}${s.finishedAt ?? ''}`;
   for (const s of [...a, ...b]) {
     const existing = byId.get(s.id);
-    if (!existing || (s.finishedAt ?? '') > (existing.finishedAt ?? '')) byId.set(s.id, s);
+    if (!existing || rank(s) > rank(existing)) byId.set(s.id, s);
   }
   return [...byId.values()].sort((x, y) => x.startedAt.localeCompare(y.startedAt));
+}
+
+/**
+ * A deleted session: only what's needed to keep it deleted on every device.
+ * Its exercises are dropped, so nothing of it remains in the log file.
+ */
+export function deletedSession(session: Session, at: string): Session {
+  return {
+    id: session.id,
+    workoutId: session.workoutId,
+    startedAt: session.startedAt,
+    finishedAt: session.finishedAt,
+    entries: [],
+    deletedAt: at,
+  };
 }
