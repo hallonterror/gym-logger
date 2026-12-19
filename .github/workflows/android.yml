@@ -3,8 +3,8 @@
 # Runs when started by hand (Actions → Android APK → Run workflow) and once
 # for every version tag pushed (plain semver such as 1.2.0 or 1.2.0-beta.1, as
 # created by `cz bump`). The APK is attached to the run; for version tags it is
-# also attached to a GitHub Release. A tag whose release already has an APK is
-# not built again.
+# also attached to a GitHub Release, together with an app bundle (.aab) for
+# Google Play. A tag whose release already has an APK is not built again.
 #
 # Signing: by default the APK is signed with Expo's standard development key,
 # which needs no setup and lets each build install over the previous one. To
@@ -95,26 +95,30 @@ jobs:
         # emulator (x86) builds saves most of the native compile time and size.
         run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 
-      - name: Name the APK
+      - name: Name the files
         run: |
           VERSION=$(node -p "require('./app.json').expo.version")
           echo "APK=gym-logger-${VERSION}-${GITHUB_RUN_NUMBER}.apk" >> "$GITHUB_ENV"
-          cp android/app/build/outputs/apk/release/app-release.apk "gym-logger.apk"
+          echo "AAB=gym-logger-${VERSION}-${GITHUB_RUN_NUMBER}.aab" >> "$GITHUB_ENV"
+          cp android/app/build/outputs/apk/release/app-release.apk gym-logger.apk
 
-      - name: Sign with your own key
+      - name: Unpack your signing key
         if: env.HAS_OWN_KEY == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+
+      - name: Sign the APK with your key
+        if: env.HAS_OWN_KEY == 'true'
+        env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
           APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner"
           "$APKSIGNER" sign --ks "$RUNNER_TEMP/release.keystore" \
             --ks-pass env:KEYSTORE_PASSWORD --ks-key-alias "$KEY_ALIAS" \
             --key-pass env:KEY_PASSWORD gym-logger.apk
-          rm "$RUNNER_TEMP/release.keystore"
 
       - run: mv gym-logger.apk "$APK"
 
@@ -123,6 +127,47 @@ jobs:
           name: ${{ env.APK }}
           path: ${{ env.APK }}
           if-no-files-found: error
+
+      # App bundle for Google Play, for version tags. All CPU architectures:
+      # Play delivers the right one to each phone. Signed with your key, which
+      # is the upload key in Play Console; Play rejects development-signed
+      # bundles, so without your key this is skipped.
+      - name: Build the app bundle for Google Play (version tags)
+        if: github.ref_type == 'tag' && env.HAS_OWN_KEY == 'true'
+        working-directory: android
+        run: ./gradlew bundleRelease
+
+      - name: Sign the app bundle with your key (version tags)
+        if: github.ref_type == 'tag' && env.HAS_OWN_KEY == 'true'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cp android/app/build/outputs/bundle/release/app-release.aab "$AAB"
+          # Remove the development signature Gradle added, then sign with your key.
+          zip -q -d "$AAB" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/*.DSA' 'META-INF/MANIFEST.MF' || true
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+            -keystore "$RUNNER_TEMP/release.keystore" \
+            -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD \
+            "$AAB" "$KEY_ALIAS"
+          jarsigner -verify "$AAB" | tail -1
+
+      - name: Note that no app bundle was made
+        if: github.ref_type == 'tag' && env.HAS_OWN_KEY != 'true'
+        run: |
+          echo "::warning::No app bundle (.aab) built. Add the ANDROID_KEYSTORE_* secrets to sign one for Google Play."
+
+      - uses: actions/upload-artifact@v7
+        if: github.ref_type == 'tag' && env.HAS_OWN_KEY == 'true'
+        with:
+          name: ${{ env.AAB }}
+          path: ${{ env.AAB }}
+          if-no-files-found: error
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
 
       - name: Attach to a GitHub Release (version tags)
         if: github.ref_type == 'tag'
@@ -138,7 +183,10 @@ jobs:
           ' CHANGELOG.md > notes.md
           # e.g. a pre-release that has no changelog section of its own
           [ -s notes.md ] || echo "Android build of $GITHUB_REF_NAME ($GITHUB_SHA)." > notes.md
+          FILES=("$APK")
+          [ -f "$AAB" ] && FILES+=("$AAB")
           PRERELEASE=""
           case "$VERSION" in *-*) PRERELEASE="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" "$APK" --title "$GITHUB_REF_NAME" --notes-file notes.md $PRERELEASE \
-            || gh release upload "$GITHUB_REF_NAME" "$APK" --clobber
+          gh release create "$GITHUB_REF_NAME" "${FILES[@]}" --title "$GITHUB_REF_NAME" \
+              --notes-file notes.md $PRERELEASE \
+            || gh release upload "$GITHUB_REF_NAME" "${FILES[@]}" --clobber

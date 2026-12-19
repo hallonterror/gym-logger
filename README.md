@@ -85,8 +85,8 @@ Domain logic (progression, plates, deload, sync merging) lives in
 Android APKs are built by GitHub Actions
 ([workflow](.github/workflows/android.yml)): run *Android APK* from the
 Actions tab, or release a version: `cz bump && git push --follow-tags`
-creates a tag like `1.2.0`, which is built once and gets the APK on a GitHub
-Release. Expo's cloud works too:
+creates a tag like `1.2.0`, which is built once and gets the APK (to install
+directly) and an app bundle `.aab` (for Google Play) on a GitHub Release. Expo's cloud works too:
 `eas build -p android --profile preview`.
 
 Microsoft sign-in and the locked-phone rest alarm need a real build; they

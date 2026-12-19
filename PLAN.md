@@ -135,7 +135,14 @@ Every milestone ends in something that runs on the phone.
 
 - **Android builds** now run on GitHub Actions (`.github/workflows/android.yml`),
   signed with the user's own key (repository secrets `ANDROID_KEYSTORE_*`,
-  key kept outside git in `.signing/`). EAS remains an option.
+  key kept outside git in `.signing/`). EAS remains an option. Version tags
+  also produce an `.aab` for Google Play, signed with that key (the upload
+  key in Play Console).
+- **Google Play internal testing** (user's plan): create the app in Play
+  Console with package `se.hallonterror.gymlogger`, upload the first `.aab`
+  by hand, and decide on Play App Signing (Google's key means the sideloaded
+  APK and the Play version can't update each other). Later: upload from CI
+  with a service account.
 - **iPhone build**: deferred until a cable is at hand (free Apple ID via Xcode,
   `npx expo run:ios --device --configuration Release`).
 - **Polish (M12)**: plate inventory and bar weights as settings, deload rule
