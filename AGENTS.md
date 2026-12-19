@@ -35,7 +35,7 @@ next steps. `README.md` has the user-facing overview.
   `npx expo export -p web` and screenshot it); some issues only show on a
   phone, so say what wasn't verified.
 - Android APK: GitHub Actions (`.github/workflows/android.yml`, manual or once
-  per pushed tag) or `eas build -p android --profile preview`.
+  per version tag such as `1.2.0`) or `eas build -p android --profile preview`.
 
 ---
 

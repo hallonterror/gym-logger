@@ -1,9 +1,10 @@
 # Builds an installable Android APK without Expo's cloud.
 #
 # Runs when started by hand (Actions → Android APK → Run workflow) and once
-# for every tag pushed (e.g. v0.1.0 from `cz bump`). The APK is attached to the
-# run; for tags it is also attached to a GitHub Release. A tag whose release
-# already has an APK is not built again.
+# for every version tag pushed (plain semver such as 1.2.0 or 1.2.0-beta.1, as
+# created by `cz bump`). The APK is attached to the run; for version tags it is
+# also attached to a GitHub Release. A tag whose release already has an APK is
+# not built again.
 #
 # Signing: by default the APK is signed with Expo's standard development key,
 # which needs no setup and lets each build install over the previous one. To
@@ -18,7 +19,9 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    tags: ['**']
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]+.[0-9]+.[0-9]+-*'
 
 permissions:
   contents: write
@@ -116,19 +119,21 @@ jobs:
           path: ${{ env.APK }}
           if-no-files-found: error
 
-      - name: Attach to a GitHub Release (tags)
+      - name: Attach to a GitHub Release (version tags)
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="$GITHUB_REF_NAME"
           # This version's section of CHANGELOG.md as the release notes.
           awk -v v="$VERSION" '
             $0 ~ "^## \\[" v "\\]" { on = 1; next }
             on && /^## \[/ { exit }
             on { print }
           ' CHANGELOG.md > notes.md
-          # Tags that aren't versions have no changelog section.
-          [ -s notes.md ] || echo "Android build of \`$GITHUB_REF_NAME\` ($GITHUB_SHA)." > notes.md
-          gh release create "$GITHUB_REF_NAME" "$APK" --title "$GITHUB_REF_NAME" --notes-file notes.md \
+          # e.g. a pre-release that has no changelog section of its own
+          [ -s notes.md ] || echo "Android build of $GITHUB_REF_NAME ($GITHUB_SHA)." > notes.md
+          PRERELEASE=""
+          case "$VERSION" in *-*) PRERELEASE="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" "$APK" --title "$GITHUB_REF_NAME" --notes-file notes.md $PRERELEASE \
             || gh release upload "$GITHUB_REF_NAME" "$APK" --clobber
