@@ -34,8 +34,8 @@ next steps. `README.md` has the user-facing overview.
 - UI changes: check them in the web build (`npx expo start --web`, or
   `npx expo export -p web` and screenshot it); some issues only show on a
   phone, so say what wasn't verified.
-- Android APK: GitHub Actions (`.github/workflows/android.yml`, manual or on
-  `v*` tags) or `eas build -p android --profile preview`.
+- Android APK: GitHub Actions (`.github/workflows/android.yml`, manual or once
+  per pushed tag) or `eas build -p android --profile preview`.
 
 ---
 
