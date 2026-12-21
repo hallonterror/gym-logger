@@ -9,11 +9,21 @@ import {
   View,
 } from 'react-native';
 
+import {
+  backupFileName,
+  BackupError,
+  createBackup,
+  mergeBackup,
+  readBackup,
+  summarizeImport,
+} from '@/domain/backup';
 import { Unit } from '@/domain/units';
+import { pickBackup, saveBackup } from '@/store/backupFiles';
 import { useStore } from '@/store/StoreProvider';
 import { signInSupported, useMicrosoftSignIn } from '@/sync/auth';
 import { useSync } from '@/sync/SyncProvider';
 import { Button, Segmented } from '@/ui/components';
+import { confirm } from '@/ui/confirm';
 import { Screen } from '@/ui/Screen';
 import { resolveTheme, THEME_OPTIONS, ThemeSetting } from '@/ui/theme';
 import { Palette, space, useThemed } from '@/ui/theme';
@@ -137,6 +147,73 @@ function ThemePicker({
   );
 }
 
+/** Export everything as a zip, or import one: for moving phones without OneDrive. */
+function BackupSection() {
+  const { styles } = useThemed(makeStyles);
+  const { state, sessions, dispatch, mergeRemoteSessions } = useStore();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error?: boolean }>();
+
+  async function exportData() {
+    setBusy(true);
+    setMessage(undefined);
+    try {
+      await saveBackup(createBackup(state, sessions), backupFileName());
+    } catch (e) {
+      setMessage({ text: (e as Error).message, error: true });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function importData() {
+    setMessage(undefined);
+    try {
+      const bytes = await pickBackup();
+      if (!bytes) return;
+      const backup = readBackup(bytes);
+      const s = summarizeImport({ state, sessions }, backup);
+      const ok = await confirm(
+        'Import this backup?',
+        `It has ${s.exercises} exercises, ${s.workouts} workouts and ${s.totalSessions} logged workouts ` +
+          `(${s.newSessions} new to this device). It is merged with what's here: nothing is deleted, and ` +
+          'where both have the same item, the most recently changed one is kept.',
+        'Import',
+      );
+      if (!ok) return;
+      const merged = mergeBackup({ state, sessions }, backup);
+      dispatch({ type: 'mergeRemote', state: merged.state });
+      mergeRemoteSessions(merged.sessions);
+      setMessage({
+        text:
+          `Imported: ${s.newSessions} new logged workouts` +
+          (backup.badLines.length ? ` (${backup.badLines.length} unreadable lines skipped)` : '') +
+          '.',
+      });
+    } catch (e) {
+      setMessage({
+        text: e instanceof BackupError ? e.message : `Import failed: ${(e as Error).message}`,
+        error: true,
+      });
+    }
+  }
+
+  return (
+    <View style={styles.section}>
+      <Text style={styles.heading}>Backup</Text>
+      <Text style={styles.body}>
+        Save all exercises, workouts and your log as a zip file, for example to move to another
+        phone without OneDrive. Importing merges a backup into what's on this device.
+      </Text>
+      <Button title={busy ? 'Preparing…' : 'Export data'} onPress={exportData} disabled={busy} />
+      <Button title="Import data" kind="plain" onPress={importData} />
+      {message ? (
+        <Text style={message.error ? styles.error : styles.muted}>{message.text}</Text>
+      ) : null}
+    </View>
+  );
+}
+
 export default function Settings() {
   const { colors, styles } = useThemed(makeStyles);
   const { state, dispatch, device, updateDevice } = useStore();
@@ -168,6 +245,7 @@ export default function Settings() {
           />
         </View>
         <OneDriveSection />
+        <BackupSection />
       </ScrollView>
     </Screen>
   );
