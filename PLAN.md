@@ -146,7 +146,7 @@ Every milestone ends in something that runs on the phone.
 - **iPhone build**: deferred until a cable is at hand (free Apple ID via Xcode,
   `npx expo run:ios --device --configuration Release`).
 - **Polish (M12)**: plate inventory and bar weights as settings, deload rule
-  as a setting, export button.
+  as a setting. (Export/import as a zip is done: Settings → Backup.)
 - Checking UI: `npx expo export -p web` and screenshot it in a headless
   browser; the web preview stores data in localStorage (`files.web.ts`).
   Avoid `<Link asChild>` around a Pressable with a style array: it crashes

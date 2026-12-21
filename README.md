@@ -25,7 +25,8 @@ tick off sets at the gym, and let the weights go up by themselves.
   colours).
 - **Log and progress**: every workout, total volume (in tonnes once it grows),
   and per-exercise graphs by month, 3 months, year or all time.
-- **OneDrive sync** between devices; works offline. kg or lb; five themes.
+- **OneDrive sync** between devices, or a zip backup to export and import;
+  works offline. kg or lb; five themes.
 
 ## Themes
 
@@ -50,6 +51,8 @@ sent to us, because there is nowhere to send them.
 - **Only its own folder.** The app asks for `Files.ReadWrite.AppFolder`: it
   can read and write its own folder in your OneDrive and nothing else. It also
   reads your account name to show who is signed in.
+- **Without OneDrive**, *Settings → Backup* exports everything as a zip file
+  you can keep or move to another phone, and imports it there.
 - **Yours to keep or remove.** Sign out in Settings, remove the app's access
   on your Microsoft account's [app permissions page](https://account.live.com/consent/Manage),
   or delete the `Apps/Gym Logger` folder. Your sign-in stays on your device
