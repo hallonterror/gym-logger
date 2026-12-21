@@ -54,7 +54,7 @@ function writeAtomically(target: File, text: string) {
   const tmp = new File(dir(), `${target.name}.tmp`);
   if (tmp.exists) tmp.delete();
   tmp.create();
-  tmp.write(text);
+  tmp.writeSync(text);
   if (target.exists) target.delete();
   tmp.move(target);
 }
